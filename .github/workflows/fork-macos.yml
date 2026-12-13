@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing mqh tag to build and publish (leave empty for a test build)
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -19,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       display: ${{ steps.version.outputs.display }}
+      source_sha: ${{ steps.version.outputs.source_sha }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,10 +40,16 @@ jobs:
       - name: Derive the build version
         id: version
         shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
         run: |
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-mqh$ ]]
-            export CI_VERSION="$GITHUB_REF_NAME"
+          if [[ -n "$RELEASE_TAG" ]]; then
+            [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-mqh$ ]]
+            source_sha=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+            git merge-base --is-ancestor "$source_sha" HEAD
+            echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+            echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+            export CI_VERSION="$RELEASE_TAG"
           fi
           printf 'display=%s\n' "$(python3 scripts/derive-version.py --field display)" >> "$GITHUB_OUTPUT"
 
@@ -45,17 +58,18 @@ jobs:
     uses: ./.github/workflows/build-macos.yml
     with:
       ci_version: ${{ needs.version.outputs.display }}
+      source_sha: ${{ needs.version.outputs.source_sha }}
       arm_runner: macos-15
 
   release:
-    if: github.repository == 'mqh9007/moonlight-qt' && github.ref_type == 'tag'
-    needs: build
+    if: github.repository == 'mqh9007/moonlight-qt' && needs.version.outputs.tag != ''
+    needs: [version, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: ${{ github.ref_name }}
+      RELEASE_TAG: ${{ needs.version.outputs.tag }}
       CERTIFICATE: app/backend/mqh-update-signing.pem
     steps:
       - uses: actions/checkout@v4
