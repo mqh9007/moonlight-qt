@@ -37,6 +37,7 @@ public:
     struct Result
     {
         QVersionNumber version;
+        QString releaseVersion;
         QString notesUrl;
         UpdateManifest::Asset asset;
         // 版本比当前高，并且本机满足条目的 os_min

@@ -412,6 +412,7 @@ UpdateFeed::Result UpdateFeed::toResult(const UpdateManifest::Manifest& manifest
 {
     Result result;
     result.version = VersionUtils::parseRelease(manifest.version);
+    result.releaseVersion = manifest.version;
     result.notesUrl = manifest.notesUrl;
     result.asset = manifest.asset;
 

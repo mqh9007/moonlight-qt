@@ -30,6 +30,12 @@ int main(int argc, char* argv[])
     QTextStream err(stderr);
     bool ok = true;
 
+    ok &= require(VersionUtils::parseRelease("v6.5.12-mqh-10+3.g12345678") ==
+                      QVersionNumber({ 6, 5, 12, 10 }),
+                  QStringLiteral("numbered fork version retains its revision"), err);
+    ok &= require(VersionUtils::compare(VersionUtils::parseRelease("6.5.12-mqh-10"),
+                                        VersionUtils::parseRelease("6.5.12-mqh-2")) > 0,
+                  QStringLiteral("fork revisions compare numerically"), err);
     ok &= require(VersionUtils::parseRelease("v6.2.82+14.g13ca12da.dirty") ==
                       QVersionNumber(6, 2, 82),
                   QStringLiteral("Git build metadata must not alter the release version"), err);

@@ -42,7 +42,7 @@ SCHEMA = 1
 
 # Only stable tags become a manifest. The client parses the version the same
 # way it parses GitHub release tags, so anything more exotic is rejected here.
-TAG_RE = re.compile(r"^v?(\d+\.\d+\.\d+(?:-mqh)?)$")
+TAG_RE = re.compile(r"^v?(\d+\.\d+\.\d+(?:-mqh(?:-[1-9][0-9]*)?)?)$")
 VERSION_RE = re.compile(r"^v?\d+\.\d+\.\d+$")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -73,13 +73,13 @@ def version_from_tag(tag: str) -> str:
     if not match:
         raise ManifestError(
             f"'{tag}' is not a stable release tag; the update manifest is only "
-            "published for tags like v6.5.12-mqh"
+            "published for tags like v6.5.12-mqh-1"
         )
     return match.group(1)
 
 
 def asset_specs(version: str):
-    if version.endswith("-mqh"):
+    if "-mqh" in version:
         return tuple(spec for spec in ASSETS if spec[0] == "macos-universal")
     return ASSETS
 
@@ -170,6 +170,12 @@ def validate_payload(payload: object) -> dict:
     version = payload.get("version")
     if not isinstance(version, str) or not VERSION_RE.match(version):
         raise ManifestError(f"invalid manifest version: {version!r}")
+    if "release_version" in payload:
+        release_version = payload["release_version"]
+        if not isinstance(release_version, str) or not re.fullmatch(
+            re.escape(version.lstrip("v")) + r"-mqh-[1-9][0-9]*", release_version
+        ):
+            raise ManifestError(f"invalid fork release version: {release_version!r}")
     assets = payload.get("assets")
     if not isinstance(assets, dict) or not assets:
         raise ManifestError("manifest payload has no assets")
@@ -299,11 +305,13 @@ def command_build(args: argparse.Namespace) -> int:
 
     payload = {
         "schema": SCHEMA,
-        "version": version.removesuffix("-mqh"),
+        "version": version.split("-mqh", 1)[0],
         "published_at": published_at,
         "notes_url": f"https://github.com/{args.repo}/releases/tag/{tag}",
         "assets": assets,
     }
+    if "-mqh-" in version:
+        payload["release_version"] = version
     payload_bytes = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     signature = sign_payload(payload_bytes, Path(args.signing_key))
 
@@ -327,7 +335,9 @@ def command_build(args: argparse.Namespace) -> int:
 def command_verify(args: argparse.Namespace) -> int:
     version = version_from_tag(args.tag)
     payload = verify_manifest(Path(args.manifest).read_bytes(), Path(args.certificate))
-    if payload["version"] != version.removesuffix("-mqh"):
+    expected_release_version = version if "-mqh-" in version else None
+    if (payload["version"] != version.split("-mqh", 1)[0]
+            or payload.get("release_version") != expected_release_version):
         raise ManifestError(
             f"manifest describes version {payload['version']}, "
             f"expected {version} from tag {args.tag}"

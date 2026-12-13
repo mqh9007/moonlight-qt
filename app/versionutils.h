@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QRegularExpression>
 #include <QString>
 #include <QVersionNumber>
 
@@ -24,13 +25,20 @@ inline QVersionNumber parseRelease(QString version)
         version.remove(0, 1);
     }
     const int metadata = version.indexOf('+');
-    const int prerelease = version.indexOf('-');
-    int suffix = metadata;
-    if (suffix < 0 || (prerelease >= 0 && prerelease < suffix)) {
-        suffix = prerelease;
+    if (metadata >= 0) {
+        version.truncate(metadata);
     }
-    if (suffix >= 0) {
-        version.truncate(suffix);
+
+    static const QRegularExpression numberedFork(
+        QStringLiteral("^(\\d+\\.\\d+\\.\\d+)-mqh-([1-9][0-9]*)$"));
+    const auto match = numberedFork.match(version);
+    if (match.hasMatch()) {
+        return parseNumeric(match.captured(1) + QLatin1Char('.') + match.captured(2));
+    }
+
+    const int prerelease = version.indexOf('-');
+    if (prerelease >= 0) {
+        version.truncate(prerelease);
     }
     return parseNumeric(version);
 }

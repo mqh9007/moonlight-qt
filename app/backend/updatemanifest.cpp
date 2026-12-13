@@ -168,6 +168,17 @@ bool parsePayload(const QByteArray& payload, const QString& assetKey,
     if (!version.at(0).isDigit()) {
         version.remove(0, 1);
     }
+    const QJsonValue releaseVersionValue = object.value("release_version");
+    if (!releaseVersionValue.isUndefined()) {
+        const QString releaseVersion = releaseVersionValue.toString();
+        const QRegularExpression numberedFork(QStringLiteral("^") +
+                                              QRegularExpression::escape(version) +
+                                              QStringLiteral("-mqh-[1-9][0-9]*$"));
+        if (!numberedFork.match(releaseVersion).hasMatch()) {
+            return false;
+        }
+        version = releaseVersion;
+    }
     manifest.version = version;
 
     manifest.notesUrl = stringValue(object, "notes_url");

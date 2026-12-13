@@ -124,8 +124,8 @@ class UpdateManifestTests(unittest.TestCase):
     # ---- build -------------------------------------------------------------
 
     def test_fork_release_only_requires_macos_and_keeps_numeric_feed_version(self) -> None:
-        tag = f"v{VERSION}-mqh"
-        name = f"Moonlight-VPlus-{VERSION}-mqh-universal.dmg"
+        tag = f"v{VERSION}-mqh-1"
+        name = f"Moonlight-VPlus-{VERSION}-mqh-1-universal.dmg"
         self.assets.mkdir()
         (self.assets / name).write_bytes(package_content(name))
         self.build("--tag", tag, "--repo", "mqh9007/moonlight-qt")
@@ -134,6 +134,7 @@ class UpdateManifestTests(unittest.TestCase):
         envelope = self.envelope_of(manifest)
         payload = json.loads(base64.b64decode(envelope["payload"]))
         self.assertEqual(payload["version"], VERSION)
+        self.assertEqual(payload["release_version"], f"{VERSION}-mqh-1")
         self.assertEqual(list(payload["assets"]), ["macos-universal"])
         self.assertEqual(
             payload["assets"]["macos-universal"]["url"],

@@ -189,7 +189,10 @@ void AutoUpdateChecker::handleManifestSucceeded(const UpdateFeed::Result& result
     m_UpdateAssetDigest = result.asset.sha256;
 
     // 清单里的版本不带 v，对外保持和旧接口一样的 tag 形态
-    emit onUpdateAvailable(QStringLiteral("v%1-mqh").arg(result.version.toString()), url);
+    const QString releaseVersion = result.releaseVersion.contains(QLatin1Char('-'))
+                                       ? result.releaseVersion
+                                       : result.releaseVersion + QStringLiteral("-mqh");
+    emit onUpdateAvailable(QStringLiteral("v") + releaseVersion, url);
     finishCheck(true);
 }
 

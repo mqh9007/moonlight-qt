@@ -69,6 +69,18 @@ bool testReleaseScriptFixture(QTextStream& err)
         return false;
     }
 
+    QJsonObject numberedPayload = payloadObject();
+    numberedPayload.insert(QStringLiteral("release_version"), QStringLiteral("6.5.12-mqh-10"));
+    Manifest numbered;
+    ok &= require(UpdateManifest::parse(signedPayload(numberedPayload), trust, "macos-universal",
+                                        numbered) == Status::Valid &&
+                      numbered.version == QStringLiteral("6.5.12-mqh-10"),
+                  QStringLiteral("the manifest retains the fork revision"), err);
+    numberedPayload.insert(QStringLiteral("release_version"), QStringLiteral("6.5.13-mqh-10"));
+    ok &= require(UpdateManifest::parse(signedPayload(numberedPayload), trust, "macos-universal",
+                                        numbered) != Status::Valid,
+                  QStringLiteral("the fork version must match the manifest base version"), err);
+
     // fixture 里的包内容是 sha256(文件名) 重复 257 次
     const QByteArray content =
         QCryptographicHash::hash(QByteArray(kMacAsset), QCryptographicHash::Sha256).repeated(257);

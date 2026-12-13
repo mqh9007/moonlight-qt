@@ -710,6 +710,9 @@ RESOURCES += \
     resources.qrc \
     qml.qrc
 
+CONFIG += lrelease embed_translations
+QM_FILES_RESOURCE_PREFIX = /languages
+
 TRANSLATIONS += \
     languages/qml_zh_CN.ts \
     languages/qml_de.ts \

@@ -1,8 +1,10 @@
 QT += core gui quick testlib
-CONFIG += console c++17
+CONFIG += console c++17 lrelease embed_translations
 CONFIG -= app_bundle
 TARGET = keyboard_shortcuts
 INCLUDEPATH += ../../app
 SOURCES += main.cpp ../../app/settings/keyboardshortcuts.cpp
 HEADERS += ../../app/settings/keyboardshortcuts.h
 RESOURCES += ../../app/qml.qrc
+TRANSLATIONS += ../../app/languages/qml_zh_CN.ts ../../app/languages/qml_zh_TW.ts
+QM_FILES_RESOURCE_PREFIX = /languages

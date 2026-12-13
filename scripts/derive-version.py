@@ -135,8 +135,14 @@ def derive_upstream(source_root: Path) -> dict[str, str]:
 def derive(source_root: Path) -> dict[str, str]:
     info = derive_upstream(source_root)
     version, separator, metadata = info["display"].partition("+")
-    if not version.endswith("-mqh"):
-        version += "-mqh"
+    revision = re.search(r"-mqh-([1-9][0-9]*)$", version)
+    if revision:
+        build_revision = int(revision.group(1))
+    else:
+        version = version.removesuffix("-mqh") + "-mqh-1"
+        build_revision = 1
+    if not separator:
+        info["numeric"] = f"{info['base']}.{clamp_u16(build_revision)}"
     info["display"] = version + separator + metadata
     info["artifact"] = info["display"].replace("+", "-")
     return info

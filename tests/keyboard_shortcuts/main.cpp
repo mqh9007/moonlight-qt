@@ -6,6 +6,7 @@
 #include <QQuickWindow>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QTranslator>
 #include <QtTest>
 
 class PreferenceStub : public QObject
@@ -99,6 +100,22 @@ private slots:
 
         settings.reset();
         QCOMPARE(KeyboardShortcuts().modifierMap(true), KeyboardShortcuts::defaultModifierMap());
+    }
+
+    void embeddedChineseTranslations()
+    {
+        QTranslator translator;
+        QVERIFY(translator.load(QStringLiteral(":/languages/qml_zh_CN")));
+        QVERIFY(QCoreApplication::installTranslator(&translator));
+
+        KeyboardShortcuts settings;
+        QCOMPARE(settings.actionName(KeyboardShortcuts::SearchSettings),
+                 QStringLiteral("搜索设置"));
+        QCOMPARE(QCoreApplication::translate("ShortcutSettingsPage", "Restore defaults"),
+                 QStringLiteral("恢复默认"));
+        QVERIFY(QCoreApplication::removeTranslator(&translator));
+        QVERIFY(translator.load(QStringLiteral(":/languages/qml_zh_TW")));
+        QVERIFY(!translator.translate("ShortcutSettingsPage", "Modifier mapping").isEmpty());
     }
 
     void settingsPageRecordsAndTriggersShortcut()
