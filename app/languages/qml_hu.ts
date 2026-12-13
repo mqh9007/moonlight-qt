@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>A teljes képernyős mód általában jobb teljesítményt nyújt, de a szegély nélküli ablak jobban működhet olyan funkciókkal, mint a macOS Spaces, az Alt+Tab, képernyőfotók, átfedések stb.</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>A teljes képernyős mód általában jobb teljesítményt nyújt, de a szegély nélküli ablak jobban működhet olyan funkciókkal, mint a macOS Spaces, az %1, képernyőfotók, átfedések stb.</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -878,8 +878,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>Ezt streaming közben a Ctrl+Alt+Shift+L billentyűkombinációval válthatod.</translation>
+        <source>You can toggle this while streaming using %1.</source>
+        <translation>Ezt streaming közben a %1 billentyűkombinációval válthatod.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -938,8 +938,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Elnémítja a Moonlight hangját, amikor Alt+Tabbal kilépsz a streamből, vagy egy másik ablakra váltasz.</translation>
+        <source>Mutes Moonlight&apos;s audio when you use %1 to switch away from the stream or click on a different window.</source>
+        <translation>Elnémítja a Moonlight hangját, amikor %1bal kilépsz a streamből, vagy egy másik ablakra váltasz.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1102,11 +1102,6 @@
         <translation>Ez lehetővé teszi a zökkenőmentes egérvezérlést az kliens kurzorának rögzítése nélkül. Ideális távoli asztalhoz, de a legtöbb játékban nem működik.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Ezt streaming közben a Ctrl+Alt+Shift+M billentyűkombinációval kapcsolhatod be.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>MEGJEGYZÉS: A GeForce Experience egy hibája miatt előfordulhat, hogy ez az opció nem működik megfelelően, ha a gazdagépen több monitor van.</translation>
@@ -1122,19 +1117,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="619"/>
         <source>Capture system keyboard shortcuts</source>
         <translation>Rendszerszintű billentyűparancsok rögzítése</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>Ez lehetővé teszi a rendszerszintű billentyűparancsok, például az Alt+Tab billentyűparancsok rögzítését, amelyeket normál esetben a kliensgép operációs rendszere kezelne streamelés közben.</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>Ez lehetővé teszi a rendszerszintű billentyűparancsok, például az %1 billentyűparancsok rögzítését, amelyeket normál esetben a kliensgép operációs rendszere kezelne streamelés közben.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -1203,7 +1193,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="788"/>
-        <source>Swap Alt and Win keys</source>
+        <source>Swap %1 and %2 keys</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3007,12 +2997,12 @@
         <translation>Ez a gazdagép nem támogatja a kurzor alakjának szinkronizálását.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>Ha az asztali kurzor hiányzik, nyomja meg a Ctrl+Alt+Shift+N billentyűkombinációt a Sunshine videokurzor be- vagy kikapcsolásához.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>Ha az asztali kurzor hiányzik, nyomja meg a %1 billentyűkombinációt a Sunshine videokurzor be- vagy kikapcsolásához.</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>A fedvénymenü megnyitásához nyomd meg a Ctrl+Alt+Shift+O billentyűket.</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>A fedvénymenü megnyitásához nyomd meg a %1 billentyűket.</translation>
     </message>
 </context>
 </TS>

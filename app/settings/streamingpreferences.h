@@ -400,6 +400,7 @@ public:
     bool showPerformanceOverlay;
     bool swapMouseButtons;
     bool swapWinAltKeys;
+    bool overrideModifierMap = false;
     bool muteOnFocusLoss;
     int playbackVolume;
     bool backgroundGamepad;

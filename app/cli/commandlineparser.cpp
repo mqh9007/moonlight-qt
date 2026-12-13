@@ -515,6 +515,8 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     preferences->swapMouseButtons = parser.getToggleOptionValue("mouse-buttons-swap", preferences->swapMouseButtons);
     
     // Resolve --win-alt-swap and --no-win-alt-swap options
+    preferences->overrideModifierMap =
+        parser.isSet("win-alt-swap") || parser.isSet("no-win-alt-swap");
     preferences->swapWinAltKeys = parser.getToggleOptionValue("win-alt-swap", preferences->swapWinAltKeys);
 
     // Resolve --touchscreen-trackpad and --no-touchscreen-trackpad options

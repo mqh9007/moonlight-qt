@@ -27,9 +27,9 @@ inline bool takeOverlayShortcutHint(bool relative, bool overlayEnabled, bool& al
     return true;
 }
 
-inline QString overlayShortcutHint()
+inline QString overlayShortcutHint(const QString& shortcut)
 {
-    return QCoreApplication::translate("MouseModeStatus",
-                                       "Press Ctrl+Alt+Shift+O to open the overlay menu.");
+    return QCoreApplication::translate("MouseModeStatus", "Press %1 to open the overlay menu.")
+        .arg(shortcut);
 }
 }

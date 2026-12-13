@@ -1343,7 +1343,7 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences* prefere
       m_LaunchUseVdd(launchUseVdd), m_Window(nullptr), m_VideoDecoder(nullptr),
       m_DecoderLock(SDL_CreateMutex()), m_AudioMuted(false),
       m_PlaybackVolume(m_Preferences->playbackVolume), m_QtWindow(nullptr),
-      m_WaylandStreamWindow(nullptr), m_WaylandOverlayShortcutPressed(false),
+      m_WaylandStreamWindow(nullptr),
       m_UnexpectedTermination(true), // Failure prior to streaming is unexpected
       m_InputHandler(nullptr), m_MouseEmulationRefCount(0), m_FlushingWindowEventsRef(0),
       m_ShouldExit(false), m_ConnectionInterrupted(false), m_HasReceivedVideo(false),
@@ -4207,16 +4207,14 @@ bool Session::tryReconnect()
         if (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_CLOSE) {
             return true;
         }
-        if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_ESCAPE) {
-            return true;
-        }
         if (ev.type == SDL_KEYDOWN && m_InputHandler) {
-            const auto combo = m_InputHandler->matchSpecialKeyCombo(ev.key);
+            const auto combo = m_InputHandler->matchSpecialKeyCombo(ev.key, true);
             if (combo == SdlInputHandler::KeyComboQuitAndExit) {
                 m_ShouldExit = true;
                 return true;
             }
-            return combo == SdlInputHandler::KeyComboQuit;
+            return combo == SdlInputHandler::KeyComboQuit ||
+                   combo == SdlInputHandler::KeyComboCancelReconnect;
         }
         return false;
     };
@@ -5041,7 +5039,7 @@ void Session::exec()
     // 界面窗口毫无关系的矩形开始放大，看起来像凭空弹出一个空窗口再被撑大。
     // 用界面窗口自己的 frame 起步，动画读起来就是「刚才那个窗口变成了全屏」。
     //
-    // 这里只改初始创建；运行中 Ctrl+Alt+Shift+F 退出全屏时走的是 toggleFullscreen()
+    // 这里只改初始创建；运行中 使用快捷键退出全屏时走的是 toggleFullscreen()
     // 里的那次 getWindowDimensions()，恢复的仍然是串流分辨率大小。
     if (m_IsFullScreen && m_QtWindow != nullptr) {
         const QRect creationGeometry = qtWindowCreationGeometryForSdl(m_QtWindow);
@@ -5621,7 +5619,6 @@ void Session::exec()
             // Early handling of some events
             switch (event.window.event) {
             case SDL_WINDOWEVENT_FOCUS_LOST:
-                m_WaylandOverlayShortcutPressed = false;
                 if (m_Preferences->muteOnFocusLoss) {
                     m_AudioMuted = true;
                 }
@@ -5898,6 +5895,9 @@ void Session::exec()
                 !m_MenuPanel->isMenuVisible()) {
                 break;
             }
+            if (m_InputHandler->handleSpecialKeyEvent(event.key)) {
+                break;
+            }
             const bool menuVisible =
                 m_MenuPanel && (m_MenuPanel->isMenuVisible() || m_MenuPanel->isClosing());
 
@@ -5944,32 +5944,6 @@ void Session::exec()
                 }
             }
 
-            // Ctrl+Alt+Shift+O toggles the Qt overlay menu.
-            const bool overlayMenuKey =
-                event.key.keysym.sym == SDLK_o || event.key.keysym.scancode == SDL_SCANCODE_O;
-            const bool overlayMenuShortcut = overlayMenuKey && (event.key.keysym.mod & KMOD_CTRL) &&
-                                             (event.key.keysym.mod & KMOD_ALT) &&
-                                             (event.key.keysym.mod & KMOD_SHIFT);
-            if (m_WaylandStreamWindow != nullptr && overlayMenuKey) {
-                if (event.type == SDL_KEYDOWN && overlayMenuShortcut) {
-                    if (!m_WaylandOverlayShortcutPressed && event.key.repeat == 0) {
-                        toggleQtOverlayMenu();
-                    }
-                    m_WaylandOverlayShortcutPressed = true;
-                    break;
-                }
-                if (m_WaylandOverlayShortcutPressed) {
-                    if (event.type == SDL_KEYUP) {
-                        m_WaylandOverlayShortcutPressed = false;
-                    }
-                    break;
-                }
-            } else if (event.key.state == SDL_PRESSED && overlayMenuShortcut) {
-                // Preserve the established repeat and key-up behavior on every
-                // SDL-owned window path.
-                toggleQtOverlayMenu();
-                break;
-            }
             m_InputHandler->handleKeyEvent(&event.key);
             break;
         }

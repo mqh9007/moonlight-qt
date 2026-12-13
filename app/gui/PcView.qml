@@ -1,4 +1,5 @@
 import QtQuick 2.9
+import KeyboardShortcuts 1.0
 import QtQuick.Controls
 import QtQuick.Layouts 1.3
 import QtQuick.Window 2.2
@@ -243,6 +244,7 @@ CenteredGridView {
     // 一旦套上方角卡片和硬投影，月球就从「浮在壁纸上的天体」变成「贴纸」，
     // 而且卡片自带的 hover 高亮块会和头像抢注意力。样式和交互都按改造前保留。
     delegate: NavigableItemDelegate {
+        id: pcDelegate
         width: 240; height: 240;
         grid: pcGrid
 
@@ -514,10 +516,15 @@ CenteredGridView {
             openContextMenu(false)
         }
 
-        Keys.onDeletePressed: {
-            deletePcDialog.pcIndex = index
-            deletePcDialog.pcName = model.name
-            deletePcDialog.open()
+        Shortcut {
+            sequences: KeyboardShortcuts.desktopBindings[KeyboardShortcuts.DeletePc]
+            enabled: pcDelegate.activeFocus
+            autoRepeat: false
+            onActivated: {
+                deletePcDialog.pcIndex = index
+                deletePcDialog.pcName = model.name
+                deletePcDialog.open()
+            }
         }
     }
 

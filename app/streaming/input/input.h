@@ -1,5 +1,6 @@
 #pragma once
 
+#include "settings/keyboardshortcuts.h"
 #include "settings/streamingpreferences.h"
 #include "streaming/input/gamepadglyphs.h"
 #include "streaming/input/gamepadsensorrate.h"
@@ -253,27 +254,31 @@ public:
     QString getUnmappedGamepads();
 
     // KeyCombo 枚举（公开以便 OverlayMenu 等外部组件调用）
-    enum KeyCombo {
-        KeyComboQuit,
-        KeyComboUngrabInput,
-        KeyComboToggleFullScreen,
-        KeyComboToggleStatsOverlay,
-        KeyComboToggleMouseMode,
-        KeyComboToggleCursorHide,
-        KeyComboToggleMinimize,
-        KeyComboPasteText,
-        KeyComboTogglePointerRegionLock,
-        KeyComboQuitAndExit,
-        KeyComboToggleKeyboardGrab,
-        KeyComboMax
+    enum KeyCombo
+    {
+        KeyComboQuit = KeyboardShortcuts::Disconnect,
+        KeyComboUngrabInput = KeyboardShortcuts::ReleaseMouse,
+        KeyComboToggleFullScreen = KeyboardShortcuts::Fullscreen,
+        KeyComboToggleStatsOverlay = KeyboardShortcuts::Statistics,
+        KeyComboToggleMouseMode = KeyboardShortcuts::MouseMode,
+        KeyComboToggleCursorHide = KeyboardShortcuts::LocalCursor,
+        KeyComboToggleMinimize = KeyboardShortcuts::Minimize,
+        KeyComboPasteText = KeyboardShortcuts::PasteClipboard,
+        KeyComboTogglePointerRegionLock = KeyboardShortcuts::PointerLock,
+        KeyComboQuitAndExit = KeyboardShortcuts::Quit,
+        KeyComboToggleKeyboardGrab = KeyboardShortcuts::KeyboardGrab,
+        KeyComboOverlay = KeyboardShortcuts::Overlay,
+        KeyComboSunshineCursor = KeyboardShortcuts::SunshineCursor,
+        KeyComboCancelReconnect = KeyboardShortcuts::CancelReconnect,
+        KeyComboMax = KeyboardShortcuts::SearchSettings
     };
 
     // 公开 performSpecialKeyCombo 以便从悬浮菜单调用
     void performSpecialKeyCombo(KeyCombo combo);
-    KeyCombo matchSpecialKeyCombo(const SDL_KeyboardEvent& event) const;
+    KeyCombo matchSpecialKeyCombo(const SDL_KeyboardEvent& event, bool reconnecting = false) const;
+    bool handleSpecialKeyEvent(const SDL_KeyboardEvent& event);
 
-    // The Sunshine shortcut needs actual modifier key events, not only the
-    // modifier bitmask. Only the overlay invokes this synthetic chord.
+    // Queue Sunshine's original host chord when invoked from the overlay.
     void requestHostCursorToggle();
 
     void showMouseModeNotification(bool includeMouseMode, int cursorResult);
@@ -448,7 +453,7 @@ private:
     bool m_GamepadMouse;
     bool m_EnableDualSenseHaptics;
     bool m_SwapMouseButtons;
-    bool m_SwapWinAltKeys;
+    KeyboardShortcuts::ModifierMap m_ModifierMap;
     bool m_ReverseScrollDirection;
     bool m_SwapFaceButtons;
     StreamingPreferences::GamepadQuitCombo m_GamepadQuitCombo;
@@ -493,12 +498,11 @@ private:
     // 隐藏的去抖定时器。见 updateRemoteCursorVisibility()。
     SDL_TimerID m_RemoteCursorHideTimer;
 
-    struct {
-        KeyCombo keyCombo;
-        SDL_Keycode keyCode;
-        SDL_Scancode scanCode;
-        bool enabled;
-    } m_SpecialKeyCombos[KeyComboMax];
+    std::array<int, KeyComboMax> m_SpecialKeyCombos{};
+    QSet<SDL_Scancode> m_ConsumedShortcutKeys;
+    bool m_PendingHostCursorShortcut = false;
+    void sendHostCursorShortcut(bool modifiersHeld);
+    void completeHostCursorShortcutOnRelease(const SDL_KeyboardEvent& event);
 
     SDL_TouchFingerEvent m_LastTouchDownEvent;
     SDL_TouchFingerEvent m_LastTouchUpEvent;

@@ -41,6 +41,7 @@ FocusScope {
         { key: "display",  icon: "qrc:/res/fluent/cat-display.svg",  title: qsTr("Display Settings") },
         { key: "audio",    icon: "qrc:/res/fluent/cat-audio.svg",    title: qsTr("Audio Settings") },
         { key: "host",     icon: "qrc:/res/fluent/cat-host.svg",     title: qsTr("Host Settings") },
+        { key: "shortcuts", icon: "qrc:/res/fluent/cat-input.svg", title: qsTr("Shortcuts") },
         { key: "input",    icon: "qrc:/res/fluent/cat-input.svg",    title: qsTr("Input Settings") },
         { key: "gamepad",  icon: "qrc:/res/fluent/cat-gamepad.svg",  title: qsTr("Gamepad Settings") },
         { key: "peripherals", icon: "qrc:/res/fluent/cat-peripherals.svg", title: qsTr("Peripherals Settings") },
@@ -122,6 +123,7 @@ FocusScope {
 
         walk(basicPage, "basic")
         walk(displayPage, "display")
+        walk(shortcutPage, "shortcuts")
         walk(legacyPage, "")
         walk(ecosystemPage, "ecosystem")
         walk(aboutPage, "about")
@@ -386,10 +388,18 @@ FocusScope {
                 height: visible ? implicitHeight : 0
             }
 
+            ShortcutSettingsPage {
+                id: shortcutPage
+                y: basicPage.height + displayPage.height
+                width: parent.width
+                visible: settingsPage.category === "shortcuts"
+                height: visible ? implicitHeight : 0
+            }
+
             LegacySettingsPage {
                 id: legacyPage
                 // 已迁移的新页面都在上面按顺序堆着，隐藏时高度为 0，所以这里累加即可
-                y: basicPage.height + displayPage.height
+                y: basicPage.height + displayPage.height + shortcutPage.height
                 width: parent.width
                 category: settingsPage.category
 
@@ -398,7 +408,7 @@ FocusScope {
 
             EcosystemSettingsPage {
                 id: ecosystemPage
-                y: basicPage.height + displayPage.height + legacyPage.height
+                y: basicPage.height + displayPage.height + shortcutPage.height + legacyPage.height
                 width: parent.width
                 visible: settingsPage.category === "ecosystem"
                 height: visible ? implicitHeight : 0
@@ -411,7 +421,7 @@ FocusScope {
 
             AboutSettingsPage {
                 id: aboutPage
-                y: basicPage.height + displayPage.height + legacyPage.height + ecosystemPage.height
+                y: basicPage.height + displayPage.height + shortcutPage.height + legacyPage.height + ecosystemPage.height
                 width: parent.width
                 visible: settingsPage.category === "about"
                 height: visible ? implicitHeight : 0
@@ -420,7 +430,7 @@ FocusScope {
 
             PeripheralsSettingsPage {
                 id: peripheralsPage
-                y: basicPage.height + displayPage.height + legacyPage.height
+                y: basicPage.height + displayPage.height + shortcutPage.height + legacyPage.height
                    + ecosystemPage.height + aboutPage.height
                 width: parent.width
                 visible: settingsPage.category === "peripherals"
@@ -432,6 +442,7 @@ FocusScope {
 
     Component.onCompleted: {
         // 语言切换需要重建若干下拉的模型
+        settingsPage.languageChanged.connect(function() { shortcutPage.translationRevision++ })
         settingsPage.languageChanged.connect(basicPage.languageChanged)
         settingsPage.languageChanged.connect(displayPage.languageChanged)
         settingsPage.languageChanged.connect(settingsPage.rebuildSearchIndex)

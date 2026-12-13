@@ -984,8 +984,8 @@
         <translation>显示模式</translation>
     </message>
     <message>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>全屏通常提供最好的性能，但是无边框窗口可以更好地与 macOS Spaces、Alt+Tab、屏幕截图工具、屏幕覆盖等功能配合使用。</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>全屏通常提供最好的性能，但是无边框窗口可以更好地与 macOS Spaces、%1、屏幕截图工具、屏幕覆盖等功能配合使用。</translation>
     </message>
     <message>
         <source>Fullscreen</source>
@@ -1544,8 +1544,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>串流时可以使用 Ctrl+Alt+Shift+L 切换此项。</translation>
+        <source>You can toggle this while streaming using %1.</source>
+        <translation>串流时可以使用 %1 切换此项。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -1594,8 +1594,8 @@
         <translation>当 Moonlight 失去焦点时静音</translation>
     </message>
     <message>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>当你用 Alt+Tab 键离开流式传输或者点击其他窗口时，Moonlight 将静音。</translation>
+        <source>Mutes Moonlight&apos;s audio when you use %1 to switch away from the stream or click on a different window.</source>
+        <translation>当你用 %1 键离开流式传输或者点击其他窗口时，Moonlight 将静音。</translation>
     </message>
     <message>
         <source>Enable microphone streaming (test)</source>
@@ -1874,10 +1874,6 @@
         <translation>这可以实现无缝鼠标控制，而无需捕获客户端的鼠标光标。这是理想的远程桌面使用方案，但不会在大多数游戏中工作。</translation>
     </message>
     <message>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>你可以使用 Ctrl+Alt+Shift+M 切换鼠标控制模式。</translation>
-    </message>
-    <message>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>注意：由于 GeForce Experience 的 Bug，如果你的主机有多个显示器，则此选项可能无法正常工作。</translation>
     </message>
@@ -1890,10 +1886,6 @@
         <translation>让客户端的鼠标指针在串流画面里可见。</translation>
     </message>
     <message>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
-        <translation>你可以使用 Ctrl+Alt+Shift+C 切换显示本地鼠标模式。</translation>
-    </message>
-    <message>
         <source>Capture system keyboard shortcuts</source>
         <translation>捕获系统快捷键</translation>
     </message>
@@ -1902,8 +1894,8 @@
         <translation>捕获模式</translation>
     </message>
     <message>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>这样可以捕获系统范围的键盘快捷键，例如 Alt + Tab，这些快捷键通常在流式传输时由客户端系统处理。</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>这样可以捕获系统范围的键盘快捷键，例如 %1，这些快捷键通常在流式传输时由客户端系统处理。</translation>
     </message>
     <message>
         <source>NOTE: Certain keyboard shortcuts like Ctrl+Alt+Del on Windows cannot be intercepted by any application, including Moonlight.</source>
@@ -1958,8 +1950,8 @@
         <translation>交换鼠标左键和右键</translation>
     </message>
     <message>
-        <source>Swap Alt and Win keys</source>
-        <translation>交换 Alt 和 Win</translation>
+        <source>Swap %1 and %2 keys</source>
+        <translation>交换 %1 和 %2</translation>
     </message>
     <message>
         <source>Reverse mouse scrolling direction</source>
@@ -3611,6 +3603,10 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Shortcuts</source>
+        <translation>快捷键</translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
@@ -4494,12 +4490,238 @@
         <translation>此主机不支持光标形状同步。</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>如果远程桌面没有光标，可按 Ctrl+Alt+Shift+N 切换 Sunshine 视频光标。</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>如果远程桌面没有光标，可按 %1 切换 Sunshine 视频光标。</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>按 Ctrl+Alt+Shift+O 打开悬浮菜单。</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>按 %1 打开悬浮菜单。</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutSettingsPage</name>
+    <message>
+        <source>Keyboard layout</source>
+        <translation>键盘布局</translation>
+    </message>
+    <message>
+        <source>Shortcut labels</source>
+        <translation>快捷键显示</translation>
+    </message>
+    <message>
+        <source>Choose how keys are shown in shortcut hints.</source>
+        <translation>选择快捷键提示使用的键位样式。</translation>
+    </message>
+    <message>
+        <source>Match system</source>
+        <translation>跟随系统</translation>
+    </message>
+    <message>
+        <source>Windows</source>
+        <translation>Windows</translation>
+    </message>
+    <message>
+        <source>Mac</source>
+        <translation>Mac</translation>
+    </message>
+    <message>
+        <source>Restore defaults</source>
+        <translation>恢复默认</translation>
+    </message>
+    <message>
+        <source>Reset all shortcuts, modifier mappings and the display layout.</source>
+        <translation>重置所有快捷键、修饰键映射和显示布局。</translation>
+    </message>
+    <message>
+        <source>Application</source>
+        <translation>应用操作</translation>
+    </message>
+    <message>
+        <source>Streaming</source>
+        <translation>串流操作</translation>
+    </message>
+    <message>
+        <source>Modifier mapping</source>
+        <translation>修饰键映射</translation>
+    </message>
+    <message>
+        <source>Choose which Windows modifier each physical key sends to the remote PC. Selecting a key already in use swaps the two assignments.</source>
+        <translation>选择每个本地按键发给远程电脑的 Windows 修饰键。选择已使用的目标键时，两项映射会互换。</translation>
+    </message>
+    <message>
+        <source>Left Ctrl</source>
+        <translation>左 Ctrl</translation>
+    </message>
+    <message>
+        <source>Right Ctrl</source>
+        <translation>右 Ctrl</translation>
+    </message>
+    <message>
+        <source>Left Alt</source>
+        <translation>左 Alt</translation>
+    </message>
+    <message>
+        <source>Right Alt</source>
+        <translation>右 Alt</translation>
+    </message>
+    <message>
+        <source>Left Win</source>
+        <translation>左 Win</translation>
+    </message>
+    <message>
+        <source>Right Win</source>
+        <translation>右 Win</translation>
+    </message>
+    <message>
+        <source>Not assigned</source>
+        <translation>未设置</translation>
+    </message>
+    <message>
+        <source>Change shortcut for %1</source>
+        <translation>修改「%1」的快捷键</translation>
+    </message>
+    <message>
+        <source>Press the new key combination.</source>
+        <translation>按下新的组合键。</translation>
+    </message>
+    <message>
+        <source>Restore the default shortcuts, modifier mappings and display layout?</source>
+        <translation>恢复默认快捷键、修饰键映射和显示布局？</translation>
+    </message>
+</context>
+<context>
+    <name>KeyboardShortcuts</name>
+    <message>
+        <source>Disconnect</source>
+        <translation>断开串流</translation>
+    </message>
+    <message>
+        <source>Capture or release mouse</source>
+        <translation>捕获或释放鼠标</translation>
+    </message>
+    <message>
+        <source>Toggle fullscreen</source>
+        <translation>切换全屏</translation>
+    </message>
+    <message>
+        <source>Toggle performance stats</source>
+        <translation>切换性能统计</translation>
+    </message>
+    <message>
+        <source>Toggle mouse mode</source>
+        <translation>切换鼠标模式</translation>
+    </message>
+    <message>
+        <source>Toggle local cursor</source>
+        <translation>切换本地光标</translation>
+    </message>
+    <message>
+        <source>Minimize stream</source>
+        <translation>最小化串流窗口</translation>
+    </message>
+    <message>
+        <source>Paste clipboard</source>
+        <translation>粘贴剪贴板</translation>
+    </message>
+    <message>
+        <source>Toggle pointer region lock</source>
+        <translation>切换指针区域锁定</translation>
+    </message>
+    <message>
+        <source>Quit Moonlight</source>
+        <translation>退出 Moonlight</translation>
+    </message>
+    <message>
+        <source>Toggle system keyboard capture</source>
+        <translation>切换系统快捷键捕获</translation>
+    </message>
+    <message>
+        <source>Toggle overlay menu</source>
+        <translation>切换悬浮菜单</translation>
+    </message>
+    <message>
+        <source>Toggle Sunshine cursor</source>
+        <translation>切换 Sunshine 光标</translation>
+    </message>
+    <message>
+        <source>Cancel reconnect</source>
+        <translation>取消重连</translation>
+    </message>
+    <message>
+        <source>Search settings</source>
+        <translation>搜索设置</translation>
+    </message>
+    <message>
+        <source>Add PC manually</source>
+        <translation>手动添加电脑</translation>
+    </message>
+    <message>
+        <source>Open help</source>
+        <translation>打开帮助</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>打开设置</translation>
+    </message>
+    <message>
+        <source>Delete selected PC</source>
+        <translation>删除所选电脑</translation>
+    </message>
+    <message>
+        <source>Left Control</source>
+        <translation>左 Control</translation>
+    </message>
+    <message>
+        <source>Right Control</source>
+        <translation>右 Control</translation>
+    </message>
+    <message>
+        <source>Left Option</source>
+        <translation>左 Option</translation>
+    </message>
+    <message>
+        <source>Right Option</source>
+        <translation>右 Option</translation>
+    </message>
+    <message>
+        <source>Left Command</source>
+        <translation>左 Command</translation>
+    </message>
+    <message>
+        <source>Right Command</source>
+        <translation>右 Command</translation>
+    </message>
+    <message>
+        <source>Left Ctrl</source>
+        <translation>左 Ctrl</translation>
+    </message>
+    <message>
+        <source>Right Ctrl</source>
+        <translation>右 Ctrl</translation>
+    </message>
+    <message>
+        <source>Left Alt</source>
+        <translation>左 Alt</translation>
+    </message>
+    <message>
+        <source>Right Alt</source>
+        <translation>右 Alt</translation>
+    </message>
+    <message>
+        <source>Left Win</source>
+        <translation>左 Win</translation>
+    </message>
+    <message>
+        <source>Right Win</source>
+        <translation>右 Win</translation>
+    </message>
+    <message>
+        <source>Use a modifier with a key, or use a function key.</source>
+        <translation>请按修饰键和另一个键，或使用功能键。</translation>
+    </message>
+    <message>
+        <source>This shortcut is already assigned to %1.</source>
+        <translation>此快捷键已用于「%1」。</translation>
     </message>
 </context>
 </TS>

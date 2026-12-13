@@ -5,6 +5,7 @@ import ".."
 
 import StreamingPreferences 1.0
 import SystemProperties 1.0
+import KeyboardShortcuts 1.0
 
 // 「显示」分类：画面怎么呈现在这块屏幕上 —— 窗口模式、垂直同步、帧同步，以及 HDR。
 //
@@ -31,7 +32,8 @@ Column {
             title: qsTr("Display mode")
             searchKeywords: "Display mode"
             searchFocusTarget: windowModeComboBox
-            description: qsTr("Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.")
+            description: qsTr("Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.")
+                         .arg(KeyboardShortcuts.appSwitchLabel)
 
             AutoResizingComboBox {
                 id: windowModeComboBox

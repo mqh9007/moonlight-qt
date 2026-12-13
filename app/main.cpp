@@ -95,6 +95,7 @@ static QString getStartupApplicationDir(const char* argv0)
 #ifdef HAS_QT_SDL_WAYLAND_BRIDGE
 #include "streaming/waylandqtsdlbridge.h"
 #endif
+#include "settings/keyboardshortcuts.h"
 #include "settings/streamingpreferences.h"
 #include "gui/sdlgamepadkeynavigation.h"
 #include "gui/quitawareapplication.h"
@@ -1365,6 +1366,12 @@ int main(int argc, char *argv[])
                                                 [](QQmlEngine*, QJSEngine*) -> QObject* {
                                                     return new AutoUpdateChecker();
                                                 });
+    qmlRegisterSingletonType<KeyboardShortcuts>(
+        "KeyboardShortcuts", 1, 0, "KeyboardShortcuts", [](QQmlEngine*, QJSEngine*) -> QObject* {
+            auto settings = KeyboardShortcuts::get();
+            QQmlEngine::setObjectOwnership(settings, QQmlEngine::CppOwnership);
+            return settings;
+        });
     qmlRegisterSingletonType<SystemProperties>("SystemProperties", 1, 0,
                                                "SystemProperties",
                                                [](QQmlEngine*, QJSEngine*) -> QObject* {

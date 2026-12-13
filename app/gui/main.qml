@@ -1,4 +1,5 @@
 import QtQuick
+import KeyboardShortcuts 1.0
 import QtQuick.Controls
 import QtQuick.Layouts 1.3
 import QtQuick.Window 2.2
@@ -37,8 +38,9 @@ ApplicationWindow {
     // Windows/Linux 使用 Ctrl+K，macOS 使用 Cmd+K，并且只在设置页注册。
     Shortcut {
         id: settingsSearchShortcut
-        sequence: Qt.platform.os === "osx" ? "Meta+K" : "Ctrl+K"
+        sequences: KeyboardShortcuts.desktopBindings[KeyboardShortcuts.SearchSettings]
         enabled: window.settingsItem !== null
+        autoRepeat: false
         onActivated: window.settingsItem.openSearch()
     }
 
@@ -758,11 +760,13 @@ ApplicationWindow {
                 ToolTip.delay: 1000
                 ToolTip.timeout: 3000
                 ToolTip.visible: hovered
-                ToolTip.text: qsTr("Add PC manually") + (newPcShortcut.nativeText ? (" ("+newPcShortcut.nativeText+")") : "")
+                ToolTip.text: qsTr("Add PC manually") + (KeyboardShortcuts.labels[KeyboardShortcuts.AddPc] ? (" ("+KeyboardShortcuts.labels[KeyboardShortcuts.AddPc]+")") : "")
 
                 Shortcut {
                     id: newPcShortcut
-                    sequence: StandardKey.New
+                    sequences: KeyboardShortcuts.desktopBindings[KeyboardShortcuts.AddPc]
+                    enabled: addPcButton.visible
+                    autoRepeat: false
                     onActivated: addPcButton.clicked()
                 }
 
@@ -847,11 +851,13 @@ ApplicationWindow {
                 ToolTip.delay: 1000
                 ToolTip.timeout: 3000
                 ToolTip.visible: hovered
-                ToolTip.text: qsTr("Help") + (helpShortcut.nativeText ? (" ("+helpShortcut.nativeText+")") : "")
+                ToolTip.text: qsTr("Help") + (KeyboardShortcuts.labels[KeyboardShortcuts.Help] ? (" ("+KeyboardShortcuts.labels[KeyboardShortcuts.Help]+")") : "")
 
                 Shortcut {
                     id: helpShortcut
-                    sequence: StandardKey.HelpContents
+                    sequences: KeyboardShortcuts.desktopBindings[KeyboardShortcuts.Help]
+                    enabled: helpButton.visible
+                    autoRepeat: false
                     onActivated: helpButton.clicked()
                 }
 
@@ -923,7 +929,8 @@ ApplicationWindow {
 
                 Shortcut {
                     id: settingsShortcut
-                    sequence: StandardKey.Preferences
+                    sequences: KeyboardShortcuts.desktopBindings[KeyboardShortcuts.OpenSettings]
+                    autoRepeat: false
                     // 设置页隐藏入口时同步停用快捷键，避免重复压入 SettingsView。
                     enabled: settingsButton.visible
                     onActivated: settingsButton.clicked()
@@ -932,7 +939,7 @@ ApplicationWindow {
                 ToolTip.delay: 1000
                 ToolTip.timeout: 3000
                 ToolTip.visible: hovered
-                ToolTip.text: qsTr("Settings") + (settingsShortcut.nativeText ? (" ("+settingsShortcut.nativeText+")") : "")
+                ToolTip.text: qsTr("Settings") + (KeyboardShortcuts.labels[KeyboardShortcuts.OpenSettings] ? (" ("+KeyboardShortcuts.labels[KeyboardShortcuts.OpenSettings]+")") : "")
             }
         }
 

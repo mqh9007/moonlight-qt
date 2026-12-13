@@ -510,8 +510,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>A tela cheia geralmente fornece o melhor desempenho, mas as janelas sem bordas podem funcionar melhor com recursos como macOS Spaces, Alt+Tab, ferramentas de captura de tela, sobreposições na tela, etc.</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>A tela cheia geralmente fornece o melhor desempenho, mas as janelas sem bordas podem funcionar melhor com recursos como macOS Spaces, %1, ferramentas de captura de tela, sobreposições na tela, etc.</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -878,8 +878,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>Você pode alternar isso durante a transmissão usando Ctrl+Alt+Shift+L.</translation>
+        <source>You can toggle this while streaming using %1.</source>
+        <translation>Você pode alternar isso durante a transmissão usando %1.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -938,8 +938,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>Silencia o áudio do Moonlight quando você usar Alt+Tab fora do fluxo ou clica em uma janela diferente.</translation>
+        <source>Mutes Moonlight&apos;s audio when you use %1 to switch away from the stream or click on a different window.</source>
+        <translation>Silencia o áudio do Moonlight quando você usar %1 fora do fluxo ou clica em uma janela diferente.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1102,11 +1102,6 @@
         <translation>Isso permite um controle contínuo do mouse sem capturar o cursor do mouse do cliente. É ideal para uso de desktop remoto, mas não funcionará na maioria dos jogos.</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>Você pode alternar isso durante a transmissão usando Ctrl+Alt+Shift+M.</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>NOTA: Devido a um bug no GeForce Experience, esta opção pode não funcionar corretamente se o seu PC host tiver vários monitores.</translation>
@@ -1122,19 +1117,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="619"/>
         <source>Capture system keyboard shortcuts</source>
         <translation>Capturar atalhos de teclado do sistema</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>Isso permite a captura de atalhos de teclado em todo o sistema, como Alt+Tab, que normalmente seriam tratados pelo sistema operacional cliente durante o streaming.</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>Isso permite a captura de atalhos de teclado em todo o sistema, como %1, que normalmente seriam tratados pelo sistema operacional cliente durante o streaming.</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -1203,7 +1193,7 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="788"/>
-        <source>Swap Alt and Win keys</source>
+        <source>Swap %1 and %2 keys</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3007,12 +2997,12 @@
         <translation>Este host não oferece suporte à sincronização do formato do cursor.</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>Se o cursor da área de trabalho não estiver aparecendo, pressione Ctrl+Alt+Shift+N para alternar o cursor de vídeo do Sunshine.</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>Se o cursor da área de trabalho não estiver aparecendo, pressione %1 para alternar o cursor de vídeo do Sunshine.</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>Pressione Ctrl+Alt+Shift+O para abrir o menu sobreposto.</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>Pressione %1 para abrir o menu sobreposto.</translation>
     </message>
 </context>
 </TS>

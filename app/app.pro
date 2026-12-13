@@ -263,6 +263,7 @@ SOURCES += \
     cli/startstream.cpp \
     settings/compatfetcher.cpp \
     settings/devicelocalsettings.cpp \
+    settings/keyboardshortcuts.cpp \
     settings/mappingfetcher.cpp \
     settings/streamingpreferences.cpp \
     settings/mousemode.cpp \
@@ -328,6 +329,7 @@ HEADERS += \
     cli/pair.h \
     settings/compatfetcher.h \
     settings/devicelocalsettings.h \
+    settings/keyboardshortcuts.h \
     settings/mappingfetcher.h \
     streaming/video/videoenhancement.h \
     utils.h \

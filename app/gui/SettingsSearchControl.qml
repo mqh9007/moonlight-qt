@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts 1.3
 
-import SystemProperties 1.0
+import KeyboardShortcuts 1.0
 
 import "theme"
 
@@ -12,7 +12,8 @@ Item {
     property var page
     property bool expanded: page ? page.searchExpanded : false
 
-    width: expanded ? Math.min(340, parent ? parent.width : 340) : 150
+    width: expanded ? Math.min(340, parent ? parent.width : 340)
+                    : Math.min(270, Math.max(150, shortcutLabel.implicitWidth + 112))
     height: 40
     visible: page !== null
     z: 10
@@ -40,7 +41,7 @@ Item {
         Accessible.name: qsTranslate("SettingsView", "Search")
         ToolTip.visible: hovered
         ToolTip.text: qsTranslate("SettingsView", "Search settings...") +
-                      (SystemProperties.isDarwin ? " (Cmd+K)" : " (Ctrl+K)")
+                      (shortcutLabel.text ? " (" + shortcutLabel.text + ")" : "")
 
         background: Rectangle {
             radius: 6
@@ -74,7 +75,8 @@ Item {
 
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                width: shortcutLabel.implicitWidth + Theme.spaceSm * 2
+                visible: shortcutLabel.text !== ""
+                width: Math.min(158, shortcutLabel.implicitWidth + Theme.spaceSm * 2)
                 height: 26
                 radius: 4
                 color: Theme.surface2
@@ -84,7 +86,9 @@ Item {
                 Text {
                     id: shortcutLabel
                     anchors.centerIn: parent
-                    text: SystemProperties.isDarwin ? "⌘ + K" : "Ctrl + K"
+                    width: Math.min(implicitWidth, parent.width - Theme.spaceSm * 2)
+                    elide: Text.ElideRight
+                    text: KeyboardShortcuts.labels[KeyboardShortcuts.SearchSettings]
                     color: Theme.textDim
                     font.family: Theme.fontMono
                     font.pointSize: Theme.fontCaption

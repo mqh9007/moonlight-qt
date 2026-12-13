@@ -408,7 +408,6 @@ private:
     QQuickWindow* m_QtWindow;
     QWindow* m_WaylandStreamWindow;
     WaylandWindowSnapshot m_WaylandWindowSnapshot;
-    bool m_WaylandOverlayShortcutPressed;
     bool m_UnexpectedTermination;
     SdlInputHandler* m_InputHandler;
     int m_MouseEmulationRefCount;

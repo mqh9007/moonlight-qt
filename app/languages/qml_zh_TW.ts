@@ -642,8 +642,8 @@
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="33"/>
-        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, Alt+Tab, screenshot tools, on-screen overlays, etc.</source>
-        <translation>全螢幕通常能夠提供最佳效能，但無邊框視窗較能支援 macOS Spaces、Alt+Tab、截圖工具、遊戲嵌入介面等功能。</translation>
+        <source>Fullscreen generally provides the best performance, but borderless windowed may work better with features like macOS Spaces, %1, screenshot tools, on-screen overlays, etc.</source>
+        <translation>全螢幕通常能夠提供最佳效能，但無邊框視窗較能支援 macOS Spaces、%1、截圖工具、遊戲嵌入介面等功能。</translation>
     </message>
     <message>
         <location filename="../gui/settings/DisplaySettingsPage.qml" line="46"/>
@@ -1050,8 +1050,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="451"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+L.</source>
-        <translation>串流時可以使用 Ctrl+Alt+Shift+L 切換此項。</translation>
+        <source>You can toggle this while streaming using %1.</source>
+        <translation>串流時可以使用 %1 切換此項。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="460"/>
@@ -1110,8 +1110,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="125"/>
-        <source>Mutes Moonlight&apos;s audio when you Alt+Tab out of the stream or click on a different window.</source>
-        <translation>在你使用 Alt+Tab 切換離開串流視窗或按下其他視窗時，Moonlight 將靜音。</translation>
+        <source>Mutes Moonlight&apos;s audio when you use %1 to switch away from the stream or click on a different window.</source>
+        <translation>在你使用 %1 切換離開串流視窗或按下其他視窗時，Moonlight 將靜音。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="130"/>
@@ -1282,11 +1282,6 @@
         <translation>這可以實現無縫滑鼠控制，而無須捕捉用戶端的滑鼠指標。這是理想的遠端桌面選擇，但在大多數遊戲中不起作用。</translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="590"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+M.</source>
-        <translation>您可以在串流時按下 Ctrl+Alt+Shift+M 以切換。</translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="591"/>
         <source>NOTE: Due to a bug in GeForce Experience, this option may not work properly if your host PC has multiple monitors.</source>
         <translation>提醒：由於 GeForce Experience 的錯誤，如果您的主機電腦有多部顯示器，此選項可能無法正常運作。</translation>
@@ -1302,11 +1297,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../gui/settings/LegacySettingsPage.qml" line="609"/>
-        <source>You can toggle this while streaming using Ctrl+Alt+Shift+C.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="619"/>
         <source>Capture system keyboard shortcuts</source>
         <translation>擷取系統鍵盤快速鍵</translation>
@@ -1318,8 +1308,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="627"/>
-        <source>This enables the capture of system-wide keyboard shortcuts like Alt+Tab that would normally be handled by the client OS while streaming.</source>
-        <translation>這可以擷取系統範圍的鍵盤快速鍵，例如 Alt + Tab，這些快速鍵通常在串流時由用戶端系統處理。</translation>
+        <source>This enables the capture of system-wide keyboard shortcuts like %1 that would normally be handled by the client OS while streaming.</source>
+        <translation>這可以擷取系統範圍的鍵盤快速鍵，例如 %1，這些快速鍵通常在串流時由用戶端系統處理。</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="628"/>
@@ -1388,8 +1378,8 @@
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="788"/>
-        <source>Swap Alt and Win keys</source>
-        <translation type="unfinished"></translation>
+        <source>Swap %1 and %2 keys</source>
+        <translation>交換 %1 和 %2 鍵</translation>
     </message>
     <message>
         <location filename="../gui/settings/LegacySettingsPage.qml" line="800"/>
@@ -3001,6 +2991,10 @@
 <context>
     <name>SettingsView</name>
     <message>
+        <source>Shortcuts</source>
+        <translation>快速鍵</translation>
+    </message>
+    <message>
         <location filename="../gui/SettingsView.qml" line="24"/>
         <source>Settings</source>
         <translation>設定</translation>
@@ -3375,12 +3369,238 @@
         <translation>此主機不支援游標形狀同步。</translation>
     </message>
     <message>
-        <source>If the desktop cursor is missing, press Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.</source>
-        <translation>如果遠端桌面沒有游標，可按 Ctrl+Alt+Shift+N 切換 Sunshine 影片游標。</translation>
+        <source>If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.</source>
+        <translation>如果遠端桌面沒有游標，可按 %1 切換 Sunshine 影片游標。</translation>
     </message>
     <message>
-        <source>Press Ctrl+Alt+Shift+O to open the overlay menu.</source>
-        <translation>按 Ctrl+Alt+Shift+O 開啟懸浮選單。</translation>
+        <source>Press %1 to open the overlay menu.</source>
+        <translation>按 %1 開啟懸浮選單。</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutSettingsPage</name>
+    <message>
+        <source>Keyboard layout</source>
+        <translation>鍵盤配置</translation>
+    </message>
+    <message>
+        <source>Shortcut labels</source>
+        <translation>快速鍵顯示</translation>
+    </message>
+    <message>
+        <source>Choose how keys are shown in shortcut hints.</source>
+        <translation>選擇快速鍵提示所使用的按鍵樣式。</translation>
+    </message>
+    <message>
+        <source>Match system</source>
+        <translation>跟隨系統</translation>
+    </message>
+    <message>
+        <source>Windows</source>
+        <translation>Windows</translation>
+    </message>
+    <message>
+        <source>Mac</source>
+        <translation>Mac</translation>
+    </message>
+    <message>
+        <source>Restore defaults</source>
+        <translation>還原預設值</translation>
+    </message>
+    <message>
+        <source>Reset all shortcuts, modifier mappings and the display layout.</source>
+        <translation>重設所有快速鍵、修飾鍵對應和顯示配置。</translation>
+    </message>
+    <message>
+        <source>Application</source>
+        <translation>應用程式操作</translation>
+    </message>
+    <message>
+        <source>Streaming</source>
+        <translation>串流操作</translation>
+    </message>
+    <message>
+        <source>Modifier mapping</source>
+        <translation>修飾鍵對應</translation>
+    </message>
+    <message>
+        <source>Choose which Windows modifier each physical key sends to the remote PC. Selecting a key already in use swaps the two assignments.</source>
+        <translation>選擇每個本機按鍵傳送至遠端電腦的 Windows 修飾鍵。選擇已使用的目標鍵時，兩項對應會互換。</translation>
+    </message>
+    <message>
+        <source>Left Ctrl</source>
+        <translation>左 Ctrl</translation>
+    </message>
+    <message>
+        <source>Right Ctrl</source>
+        <translation>右 Ctrl</translation>
+    </message>
+    <message>
+        <source>Left Alt</source>
+        <translation>左 Alt</translation>
+    </message>
+    <message>
+        <source>Right Alt</source>
+        <translation>右 Alt</translation>
+    </message>
+    <message>
+        <source>Left Win</source>
+        <translation>左 Win</translation>
+    </message>
+    <message>
+        <source>Right Win</source>
+        <translation>右 Win</translation>
+    </message>
+    <message>
+        <source>Not assigned</source>
+        <translation>未設定</translation>
+    </message>
+    <message>
+        <source>Change shortcut for %1</source>
+        <translation>變更「%1」的快速鍵</translation>
+    </message>
+    <message>
+        <source>Press the new key combination.</source>
+        <translation>按下新的組合鍵。</translation>
+    </message>
+    <message>
+        <source>Restore the default shortcuts, modifier mappings and display layout?</source>
+        <translation>還原預設的快速鍵、修飾鍵對應和顯示配置？</translation>
+    </message>
+</context>
+<context>
+    <name>KeyboardShortcuts</name>
+    <message>
+        <source>Disconnect</source>
+        <translation>中斷串流</translation>
+    </message>
+    <message>
+        <source>Capture or release mouse</source>
+        <translation>擷取或釋放滑鼠</translation>
+    </message>
+    <message>
+        <source>Toggle fullscreen</source>
+        <translation>切換全螢幕</translation>
+    </message>
+    <message>
+        <source>Toggle performance stats</source>
+        <translation>切換效能統計</translation>
+    </message>
+    <message>
+        <source>Toggle mouse mode</source>
+        <translation>切換滑鼠模式</translation>
+    </message>
+    <message>
+        <source>Toggle local cursor</source>
+        <translation>切換本機游標</translation>
+    </message>
+    <message>
+        <source>Minimize stream</source>
+        <translation>最小化串流視窗</translation>
+    </message>
+    <message>
+        <source>Paste clipboard</source>
+        <translation>貼上剪貼簿</translation>
+    </message>
+    <message>
+        <source>Toggle pointer region lock</source>
+        <translation>切換指標區域鎖定</translation>
+    </message>
+    <message>
+        <source>Quit Moonlight</source>
+        <translation>結束 Moonlight</translation>
+    </message>
+    <message>
+        <source>Toggle system keyboard capture</source>
+        <translation>切換系統快速鍵擷取</translation>
+    </message>
+    <message>
+        <source>Toggle overlay menu</source>
+        <translation>切換懸浮選單</translation>
+    </message>
+    <message>
+        <source>Toggle Sunshine cursor</source>
+        <translation>切換 Sunshine 游標</translation>
+    </message>
+    <message>
+        <source>Cancel reconnect</source>
+        <translation>取消重新連線</translation>
+    </message>
+    <message>
+        <source>Search settings</source>
+        <translation>搜尋設定</translation>
+    </message>
+    <message>
+        <source>Add PC manually</source>
+        <translation>手動新增電腦</translation>
+    </message>
+    <message>
+        <source>Open help</source>
+        <translation>開啟說明</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>開啟設定</translation>
+    </message>
+    <message>
+        <source>Delete selected PC</source>
+        <translation>刪除選取的電腦</translation>
+    </message>
+    <message>
+        <source>Left Control</source>
+        <translation>左 Control</translation>
+    </message>
+    <message>
+        <source>Right Control</source>
+        <translation>右 Control</translation>
+    </message>
+    <message>
+        <source>Left Option</source>
+        <translation>左 Option</translation>
+    </message>
+    <message>
+        <source>Right Option</source>
+        <translation>右 Option</translation>
+    </message>
+    <message>
+        <source>Left Command</source>
+        <translation>左 Command</translation>
+    </message>
+    <message>
+        <source>Right Command</source>
+        <translation>右 Command</translation>
+    </message>
+    <message>
+        <source>Left Ctrl</source>
+        <translation>左 Ctrl</translation>
+    </message>
+    <message>
+        <source>Right Ctrl</source>
+        <translation>右 Ctrl</translation>
+    </message>
+    <message>
+        <source>Left Alt</source>
+        <translation>左 Alt</translation>
+    </message>
+    <message>
+        <source>Right Alt</source>
+        <translation>右 Alt</translation>
+    </message>
+    <message>
+        <source>Left Win</source>
+        <translation>左 Win</translation>
+    </message>
+    <message>
+        <source>Right Win</source>
+        <translation>右 Win</translation>
+    </message>
+    <message>
+        <source>Use a modifier with a key, or use a function key.</source>
+        <translation>請按修飾鍵與另一個按鍵，或使用功能鍵。</translation>
+    </message>
+    <message>
+        <source>This shortcut is already assigned to %1.</source>
+        <translation>此快速鍵已用於「%1」。</translation>
     </message>
 </context>
 </TS>

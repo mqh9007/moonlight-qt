@@ -1,4 +1,5 @@
 import QtQuick 2.0
+import KeyboardShortcuts 1.0
 import QtQuick.Controls
 import QtQuick.Window 2.2
 
@@ -333,9 +334,11 @@ Item {
             // in the hintText control itself to synchronize
             // with Session.exec() which requires no concurrent
             // gamepad usage.
-            hintText.text = qsTr("Tip:") + " " + qsTr("Press %1 to disconnect your session").arg(SdlGamepadKeyNavigation.getConnectedGamepads() > 0 &&
-                                                  SdlGamepadKeyNavigation.gamepadQuitComboEnabled() ?
-                                                  quitComboHintText() : qsTr("Ctrl+Alt+Shift+Q"))
+            var keyboardHint = KeyboardShortcuts.labels[KeyboardShortcuts.Disconnect]
+            var disconnectHint = SdlGamepadKeyNavigation.getConnectedGamepads() > 0 &&
+                                 SdlGamepadKeyNavigation.gamepadQuitComboEnabled() ?
+                                 quitComboHintText() : keyboardHint
+            hintText.text = qsTr("Tip:") + " " + qsTr("Press %1 to disconnect your session").arg(disconnectHint)
 
             // Stop GUI gamepad usage now
             SdlGamepadKeyNavigation.disable()

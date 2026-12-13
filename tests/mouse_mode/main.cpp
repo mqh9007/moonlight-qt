@@ -111,8 +111,9 @@ int main(int argc, char** argv)
             "first relative capture with an enabled overlay must show the hint");
     require(!MouseModeStatus::takeOverlayShortcutHint(true, true, hintShown),
             "the overlay shortcut hint must be shown only once per session");
-    require(MouseModeStatus::overlayShortcutHint().contains(QStringLiteral("Ctrl+Alt+Shift+O")),
-            "the overlay hint must name the menu shortcut");
+    require(
+        MouseModeStatus::overlayShortcutHint(QStringLiteral("F6")).contains(QStringLiteral("F6")),
+        "the overlay hint must name the configured menu shortcut");
 
     RemoteCursorUpdate shape;
     shape.hasShape = true;

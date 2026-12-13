@@ -15,6 +15,79 @@
 #define VK_NUMPAD0 0x60
 #endif
 
+namespace {
+constexpr SDL_Scancode modifierScancodes[] = { SDL_SCANCODE_LCTRL, SDL_SCANCODE_RCTRL,
+                                               SDL_SCANCODE_LALT,  SDL_SCANCODE_RALT,
+                                               SDL_SCANCODE_LGUI,  SDL_SCANCODE_RGUI };
+constexpr SDL_Keymod modifierMasks[] = { KMOD_LCTRL, KMOD_RCTRL, KMOD_LALT,
+                                         KMOD_RALT,  KMOD_LGUI,  KMOD_RGUI };
+constexpr SDL_Keymod shortcutModifiers = SDL_Keymod(KMOD_CTRL | KMOD_ALT | KMOD_SHIFT | KMOD_GUI);
+
+SDL_Keycode shortcutKeycode(int qtKey)
+{
+    if (qtKey >= Qt::Key_A && qtKey <= Qt::Key_Z) {
+        return SDLK_a + qtKey - Qt::Key_A;
+    }
+    if (qtKey >= Qt::Key_Space && qtKey <= Qt::Key_AsciiTilde) {
+        return qtKey;
+    }
+    if (qtKey >= Qt::Key_F1 && qtKey <= Qt::Key_F12) {
+        return SDLK_F1 + qtKey - Qt::Key_F1;
+    }
+    if (qtKey >= Qt::Key_F13 && qtKey <= Qt::Key_F24) {
+        return SDLK_F13 + qtKey - Qt::Key_F13;
+    }
+    switch (qtKey) {
+    case Qt::Key_Escape:
+        return SDLK_ESCAPE;
+    case Qt::Key_Tab:
+        return SDLK_TAB;
+    case Qt::Key_Backspace:
+        return SDLK_BACKSPACE;
+    case Qt::Key_Return:
+        return SDLK_RETURN;
+    case Qt::Key_Enter:
+        return SDLK_KP_ENTER;
+    case Qt::Key_Insert:
+        return SDLK_INSERT;
+    case Qt::Key_Delete:
+        return SDLK_DELETE;
+    case Qt::Key_Pause:
+        return SDLK_PAUSE;
+    case Qt::Key_Home:
+        return SDLK_HOME;
+    case Qt::Key_End:
+        return SDLK_END;
+    case Qt::Key_Left:
+        return SDLK_LEFT;
+    case Qt::Key_Up:
+        return SDLK_UP;
+    case Qt::Key_Right:
+        return SDLK_RIGHT;
+    case Qt::Key_Down:
+        return SDLK_DOWN;
+    case Qt::Key_PageUp:
+        return SDLK_PAGEUP;
+    case Qt::Key_PageDown:
+        return SDLK_PAGEDOWN;
+    default:
+        return SDLK_UNKNOWN;
+    }
+}
+
+SDL_Scancode shortcutScancode(SDL_Keycode key)
+{
+    // Preserve layout fallback for Latin shortcut letters on non-Latin keyboards.
+    if (key >= SDLK_a && key <= SDLK_z) {
+        return SDL_Scancode(SDL_SCANCODE_A + key - SDLK_a);
+    }
+    if (key >= SDLK_1 && key <= SDLK_9) {
+        return SDL_Scancode(SDL_SCANCODE_1 + key - SDLK_1);
+    }
+    return key == SDLK_0 ? SDL_SCANCODE_0 : SDL_GetScancodeFromKey(key);
+}
+}
+
 void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
 {
     switch (combo) {
@@ -194,6 +267,14 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
         updateKeyboardGrabState();
         break;
 
+    case KeyComboOverlay:
+        Session::get()->toggleQtOverlayMenu();
+        break;
+
+    case KeyComboSunshineCursor:
+        m_PendingHostCursorShortcut = true;
+        break;
+
     default:
         Q_UNREACHABLE();
     }
@@ -230,10 +311,12 @@ void SdlInputHandler::showMouseModeNotification(bool includeMouseMode, int curso
     } else if (!local && !showOverlayHint && session->supportsSunshineCursorShortcut() &&
                !m_HostCursorHintShown) {
         m_HostCursorHintShown = true;
-        message += QStringLiteral("\n") +
-                   QCoreApplication::translate(
-                       "MouseModeStatus", "If the desktop cursor is missing, press "
-                                          "Ctrl+Alt+Shift+N to toggle the Sunshine video cursor.");
+        message +=
+            QStringLiteral("\n") +
+            QCoreApplication::translate(
+                "MouseModeStatus",
+                "If the desktop cursor is missing, press %1 to toggle the Sunshine video cursor.")
+                .arg(KeyboardShortcuts::get()->label(KeyboardShortcuts::SunshineCursor));
         duration = 5000;
     }
     session->showStreamingToast(message, duration);
@@ -252,7 +335,9 @@ bool SdlInputHandler::appendRelativeOverlayHint(QString& message)
                                                   m_OverlayShortcutHintShown)) {
         return false;
     }
-    message += QStringLiteral("\n") + MouseModeStatus::overlayShortcutHint();
+    message +=
+        QStringLiteral("\n") + MouseModeStatus::overlayShortcutHint(
+                                   KeyboardShortcuts::get()->label(KeyboardShortcuts::Overlay));
     return true;
 }
 
@@ -271,12 +356,16 @@ void SdlInputHandler::showRelativeOverlayHintIfNeeded()
 
 void SdlInputHandler::requestHostCursorToggle()
 {
+    sendHostCursorShortcut((SDL_GetModState() & shortcutModifiers) != 0);
+}
+
+void SdlInputHandler::sendHostCursorShortcut(bool modifiersHeld)
+{
     Session* session = Session::get();
     if (session == nullptr || session->m_ConnectionInterrupted || session->isReconnecting() ||
         !session->supportsSunshineCursorShortcut()) {
         return;
     }
-    const bool modifiersHeld = (SDL_GetModState() & (KMOD_CTRL | KMOD_ALT | KMOD_SHIFT)) != 0;
     const auto result = KeyboardState::sendHostCursorShortcut(
         m_KeysDown, m_ForwardedKeys, modifiersHeld,
         [](short key, char action) { return LiSendKeyboardEvent2(key, action, 0, 0); });
@@ -293,39 +382,66 @@ void SdlInputHandler::requestHostCursorToggle()
                                 result == KeyboardState::ShortcutResult::Queued ? 2000 : 4000);
 }
 
-SdlInputHandler::KeyCombo
-SdlInputHandler::matchSpecialKeyCombo(const SDL_KeyboardEvent& event) const
+SdlInputHandler::KeyCombo SdlInputHandler::matchSpecialKeyCombo(const SDL_KeyboardEvent& event,
+                                                                bool reconnecting) const
 {
-    // Check for our special key combos
-    if (!event.repeat && (event.state == SDL_PRESSED) && (event.keysym.mod & KMOD_CTRL) &&
-        (event.keysym.mod & KMOD_ALT) && (event.keysym.mod & KMOD_SHIFT)) {
-        // First we test the SDLK combos for matches,
-        // that way we ensure that latin keyboard users
-        // can match to the key they see on their keyboards.
-        // If nothing matches that, we'll then go on to
-        // checking scancodes so non-latin keyboard users
-        // can have working hotkeys (though possibly in
-        // odd positions). We must do all SDLK tests before
-        // any scancode tests to avoid issues in cases
-        // where the SDLK for one shortcut collides with
-        // the scancode of another.
-
-        for (int i = 0; i < KeyComboMax; i++) {
-            if (m_SpecialKeyCombos[i].enabled &&
-                event.keysym.sym == m_SpecialKeyCombos[i].keyCode) {
-                return m_SpecialKeyCombos[i].keyCombo;
-            }
+    if (event.repeat || event.state != SDL_PRESSED) {
+        return KeyComboMax;
+    }
+    const auto mod = event.keysym.mod;
+    const auto modifiers = KeyboardShortcuts::swapControlAndMetaOnMac(
+        (mod & KMOD_CTRL ? Qt::ControlModifier : Qt::NoModifier) |
+        (mod & KMOD_ALT ? Qt::AltModifier : Qt::NoModifier) |
+        (mod & KMOD_SHIFT ? Qt::ShiftModifier : Qt::NoModifier) |
+        (mod & KMOD_GUI ? Qt::MetaModifier : Qt::NoModifier));
+    auto fallback = KeyComboMax;
+    for (int i = 0; i < KeyComboMax; ++i) {
+        const int binding = m_SpecialKeyCombos[i];
+        if (!binding || (binding & int(Qt::KeyboardModifierMask)) != int(modifiers) ||
+            (i == KeyComboCancelReconnect && !reconnecting)) {
+            continue;
         }
-
-        for (int i = 0; i < KeyComboMax; i++) {
-            if (m_SpecialKeyCombos[i].enabled &&
-                event.keysym.scancode == m_SpecialKeyCombos[i].scanCode) {
-                return m_SpecialKeyCombos[i].keyCombo;
-            }
+        if (i == KeyComboSunshineCursor &&
+            (!Session::get() || !Session::get()->supportsSunshineCursorShortcut())) {
+            continue;
+        }
+        const auto key = shortcutKeycode(binding & ~Qt::KeyboardModifierMask);
+        if (key == SDLK_UNKNOWN) {
+            continue;
+        }
+        if (event.keysym.sym == key) {
+            return static_cast<KeyCombo>(i);
+        }
+        const auto scan = shortcutScancode(key);
+        if (fallback == KeyComboMax && scan != SDL_SCANCODE_UNKNOWN &&
+            event.keysym.scancode == scan) {
+            fallback = static_cast<KeyCombo>(i);
         }
     }
+    return fallback;
+}
 
-    return KeyComboMax;
+bool SdlInputHandler::handleSpecialKeyEvent(const SDL_KeyboardEvent& event)
+{
+    const auto scan = event.keysym.scancode;
+    if (event.state == SDL_RELEASED) {
+        return m_ConsumedShortcutKeys.remove(scan);
+    }
+    if (event.repeat) {
+        return m_ConsumedShortcutKeys.contains(scan);
+    }
+    m_ConsumedShortcutKeys.remove(scan);
+    const auto combo = matchSpecialKeyCombo(event);
+    if (combo == KeyComboMax) {
+        return false;
+    }
+    m_ConsumedShortcutKeys.insert(scan);
+    performSpecialKeyCombo(combo);
+    if (m_PendingHostCursorShortcut && !(event.keysym.mod & shortcutModifiers)) {
+        m_PendingHostCursorShortcut = false;
+        sendHostCursorShortcut(false);
+    }
+    return true;
 }
 
 void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
@@ -337,288 +453,270 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
     if (event->repeat) {
         return;
     }
-    const auto combo = matchSpecialKeyCombo(*event);
-    if (combo != KeyComboMax) {
-        performSpecialKeyCombo(combo);
-        return;
-    }
-
-    // Set modifier flags
-    modifiers = 0;
-    if (event->keysym.mod & KMOD_CTRL) {
-        modifiers |= MODIFIER_CTRL;
-    }
-    if (event->keysym.mod & KMOD_ALT) {
-        modifiers |= m_SwapWinAltKeys ? MODIFIER_META : MODIFIER_ALT;
-    }
-    if (event->keysym.mod & KMOD_SHIFT) {
-        modifiers |= MODIFIER_SHIFT;
-    }
-    if (event->keysym.mod & KMOD_GUI) {
-        if (isSystemKeyCaptureActive()) {
-            modifiers |= m_SwapWinAltKeys ? MODIFIER_ALT : MODIFIER_META;
+    const bool capturesSystemKeys = isSystemKeyCaptureActive();
+    modifiers = event->keysym.mod & KMOD_SHIFT ? MODIFIER_SHIFT : 0;
+    auto scanCode = event->keysym.scancode;
+    for (int source = 0; source < KeyboardShortcuts::ModifierCount; ++source) {
+        const auto target = m_ModifierMap[source];
+        // The OS may reserve a physical GUI shortcut. Keep the existing
+        // capture requirement for physical GUI keys forwarded as Win.
+        const bool blocked = source >= KeyboardShortcuts::LeftWin &&
+                             target >= KeyboardShortcuts::LeftWin && !capturesSystemKeys;
+        if (event->keysym.mod & modifierMasks[source] && !blocked) {
+            constexpr char flags[] = { MODIFIER_CTRL, MODIFIER_CTRL, MODIFIER_ALT,
+                                       MODIFIER_ALT,  MODIFIER_META, MODIFIER_META };
+            modifiers |= flags[target];
+        }
+        if (event->keysym.scancode == modifierScancodes[source]) {
+            if (blocked) {
+                completeHostCursorShortcutOnRelease(*event);
+                return;
+            }
+            scanCode = modifierScancodes[target];
         }
     }
 
     // Set keycode. We explicitly use scancode here because GFE will try to correct
     // for AZERTY layouts on the host but it depends on receiving VK_ values matching
     // a QWERTY layout to work.
-    if (event->keysym.scancode >= SDL_SCANCODE_1 && event->keysym.scancode <= SDL_SCANCODE_9) {
+    if (scanCode >= SDL_SCANCODE_1 && scanCode <= SDL_SCANCODE_9) {
         // SDL defines SDL_SCANCODE_0 > SDL_SCANCODE_9, so we need to handle that manually
-        keyCode = (event->keysym.scancode - SDL_SCANCODE_1) + VK_0 + 1;
-    }
-    else if (event->keysym.scancode >= SDL_SCANCODE_A && event->keysym.scancode <= SDL_SCANCODE_Z) {
-        keyCode = (event->keysym.scancode - SDL_SCANCODE_A) + VK_A;
-    }
-    else if (event->keysym.scancode >= SDL_SCANCODE_F1 && event->keysym.scancode <= SDL_SCANCODE_F12) {
-        keyCode = (event->keysym.scancode - SDL_SCANCODE_F1) + VK_F1;
-    }
-    else if (event->keysym.scancode >= SDL_SCANCODE_F13 && event->keysym.scancode <= SDL_SCANCODE_F24) {
-        keyCode = (event->keysym.scancode - SDL_SCANCODE_F13) + VK_F13;
-    }
-    else if (event->keysym.scancode >= SDL_SCANCODE_KP_1 && event->keysym.scancode <= SDL_SCANCODE_KP_9) {
+        keyCode = (scanCode - SDL_SCANCODE_1) + VK_0 + 1;
+    } else if (scanCode >= SDL_SCANCODE_A && scanCode <= SDL_SCANCODE_Z) {
+        keyCode = (scanCode - SDL_SCANCODE_A) + VK_A;
+    } else if (scanCode >= SDL_SCANCODE_F1 && scanCode <= SDL_SCANCODE_F12) {
+        keyCode = (scanCode - SDL_SCANCODE_F1) + VK_F1;
+    } else if (scanCode >= SDL_SCANCODE_F13 && scanCode <= SDL_SCANCODE_F24) {
+        keyCode = (scanCode - SDL_SCANCODE_F13) + VK_F13;
+    } else if (scanCode >= SDL_SCANCODE_KP_1 && scanCode <= SDL_SCANCODE_KP_9) {
         // SDL defines SDL_SCANCODE_KP_0 > SDL_SCANCODE_KP_9, so we need to handle that manually
-        keyCode = (event->keysym.scancode - SDL_SCANCODE_KP_1) + VK_NUMPAD0 + 1;
-    }
-    else {
-        switch (event->keysym.scancode) {
-            case SDL_SCANCODE_BACKSPACE:
-                keyCode = 0x08;
-                break;
-            case SDL_SCANCODE_TAB:
-                keyCode = 0x09;
-                break;
-            case SDL_SCANCODE_CLEAR:
-                keyCode = 0x0C;
-                break;
-            case SDL_SCANCODE_KP_ENTER:
-                modifiers |= MODIFIER_EXTENDED;
-                Q_FALLTHROUGH();
-            case SDL_SCANCODE_RETURN:
-                keyCode = 0x0D;
-                break;
-            case SDL_SCANCODE_PAUSE:
-                keyCode = 0x13;
-                break;
-            case SDL_SCANCODE_CAPSLOCK:
-                keyCode = 0x14;
-                break;
-            case SDL_SCANCODE_ESCAPE:
-                keyCode = 0x1B;
-                break;
-            case SDL_SCANCODE_SPACE:
-                keyCode = 0x20;
-                break;
-            case SDL_SCANCODE_PAGEUP:
-                keyCode = 0x21;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_PAGEDOWN:
-                keyCode = 0x22;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_END:
-                keyCode = 0x23;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_HOME:
-                keyCode = 0x24;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_LEFT:
-                keyCode = 0x25;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_UP:
-                keyCode = 0x26;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_RIGHT:
-                keyCode = 0x27;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_DOWN:
-                keyCode = 0x28;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_SELECT:
-                keyCode = 0x29;
-                break;
-            case SDL_SCANCODE_EXECUTE:
-                keyCode = 0x2B;
-                break;
-            case SDL_SCANCODE_PRINTSCREEN:
-                keyCode = 0x2C;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_INSERT:
-                keyCode = 0x2D;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_DELETE:
-                keyCode = 0x2E;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_HELP:
-                keyCode = 0x2F;
-                break;
-            case SDL_SCANCODE_KP_0:
-                // See comment above about why we only handle SDL_SCANCODE_KP_0 here
-                keyCode = VK_NUMPAD0;
-                break;
-            case SDL_SCANCODE_0:
-                // See comment above about why we only handle SDL_SCANCODE_0 here
-                keyCode = VK_0;
-                break;
-            case SDL_SCANCODE_KP_MULTIPLY:
-                keyCode = 0x6A;
-                break;
-            case SDL_SCANCODE_KP_PLUS:
-                keyCode = 0x6B;
-                break;
-            case SDL_SCANCODE_KP_COMMA:
-                keyCode = 0x6C;
-                break;
-            case SDL_SCANCODE_KP_MINUS:
-                keyCode = 0x6D;
-                break;
-            case SDL_SCANCODE_KP_PERIOD:
-                keyCode = 0x6E;
-                break;
-            case SDL_SCANCODE_KP_DIVIDE:
-                keyCode = 0x6F;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_NUMLOCKCLEAR:
-                keyCode = 0x90;
-                break;
-            case SDL_SCANCODE_SCROLLLOCK:
-                keyCode = 0x91;
-                break;
-            case SDL_SCANCODE_LSHIFT:
-                keyCode = 0xA0;
-                break;
-            case SDL_SCANCODE_RSHIFT:
-                keyCode = 0xA1;
-                break;
-            case SDL_SCANCODE_LCTRL:
-                keyCode = 0xA2;
-                break;
-            case SDL_SCANCODE_RCTRL:
-                keyCode = 0xA3;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_LALT:
-                keyCode = m_SwapWinAltKeys ? 0x5B : 0xA4;
-                if (m_SwapWinAltKeys) {
-                    modifiers |= MODIFIER_EXTENDED;
-                }
-                break;
-            case SDL_SCANCODE_RALT:
-                keyCode = m_SwapWinAltKeys ? 0x5C : 0xA5;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_LGUI:
-                if (!isSystemKeyCaptureActive()) {
-                    return;
-                }
-                keyCode = m_SwapWinAltKeys ? 0xA4 : 0x5B;
-                if (!m_SwapWinAltKeys) {
-                    modifiers |= MODIFIER_EXTENDED;
-                }
-                break;
-            case SDL_SCANCODE_RGUI:
-                if (!isSystemKeyCaptureActive()) {
-                    return;
-                }
-                keyCode = m_SwapWinAltKeys ? 0xA5 : 0x5C;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_APPLICATION:
-                keyCode = 0x5D;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_AC_BACK:
-                keyCode = 0xA6;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_AC_FORWARD:
-                keyCode = 0xA7;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_AC_REFRESH:
-                keyCode = 0xA8;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_AC_STOP:
-                keyCode = 0xA9;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_AC_SEARCH:
-                keyCode = 0xAA;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_AC_BOOKMARKS:
-                keyCode = 0xAB;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_AC_HOME:
-                keyCode = 0xAC;
-                modifiers |= MODIFIER_EXTENDED;
-                break;
-            case SDL_SCANCODE_SEMICOLON:
-                keyCode = 0xBA;
-                break;
-            case SDL_SCANCODE_EQUALS:
-                keyCode = 0xBB;
-                break;
-            case SDL_SCANCODE_COMMA:
-                keyCode = 0xBC;
-                break;
-            case SDL_SCANCODE_MINUS:
-                keyCode = 0xBD;
-                break;
-            case SDL_SCANCODE_PERIOD:
-                keyCode = 0xBE;
-                break;
-            case SDL_SCANCODE_SLASH:
-                keyCode = 0xBF;
-                break;
-            case SDL_SCANCODE_GRAVE:
-                keyCode = 0xC0;
-                break;
-            case SDL_SCANCODE_LEFTBRACKET:
-                keyCode = 0xDB;
-                break;
-            case SDL_SCANCODE_INTERNATIONAL3:
-                shouldNotConvertToScanCodeOnServer = true;
-                Q_FALLTHROUGH();
-            case SDL_SCANCODE_BACKSLASH:
-                keyCode = 0xDC;
-                break;
-            case SDL_SCANCODE_RIGHTBRACKET:
-                keyCode = 0xDD;
-                break;
-            case SDL_SCANCODE_APOSTROPHE:
-                keyCode = 0xDE;
-                break;
-            case SDL_SCANCODE_INTERNATIONAL1:
-                shouldNotConvertToScanCodeOnServer = true;
-                Q_FALLTHROUGH();
-            case SDL_SCANCODE_NONUSBACKSLASH:
-                keyCode = 0xE2;
-                break;
-            case SDL_SCANCODE_LANG1:
-                keyCode = 0x1C;
-                break;
-            case SDL_SCANCODE_LANG2:
-                keyCode = 0x1D;
-                break;
-            default:
-                SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                            "Unhandled button event: %d",
-                             event->keysym.scancode);
-                return;
+        keyCode = (scanCode - SDL_SCANCODE_KP_1) + VK_NUMPAD0 + 1;
+    } else {
+        switch (scanCode) {
+        case SDL_SCANCODE_BACKSPACE:
+            keyCode = 0x08;
+            break;
+        case SDL_SCANCODE_TAB:
+            keyCode = 0x09;
+            break;
+        case SDL_SCANCODE_CLEAR:
+            keyCode = 0x0C;
+            break;
+        case SDL_SCANCODE_KP_ENTER:
+            modifiers |= MODIFIER_EXTENDED;
+            Q_FALLTHROUGH();
+        case SDL_SCANCODE_RETURN:
+            keyCode = 0x0D;
+            break;
+        case SDL_SCANCODE_PAUSE:
+            keyCode = 0x13;
+            break;
+        case SDL_SCANCODE_CAPSLOCK:
+            keyCode = 0x14;
+            break;
+        case SDL_SCANCODE_ESCAPE:
+            keyCode = 0x1B;
+            break;
+        case SDL_SCANCODE_SPACE:
+            keyCode = 0x20;
+            break;
+        case SDL_SCANCODE_PAGEUP:
+            keyCode = 0x21;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_PAGEDOWN:
+            keyCode = 0x22;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_END:
+            keyCode = 0x23;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_HOME:
+            keyCode = 0x24;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_LEFT:
+            keyCode = 0x25;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_UP:
+            keyCode = 0x26;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_RIGHT:
+            keyCode = 0x27;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_DOWN:
+            keyCode = 0x28;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_SELECT:
+            keyCode = 0x29;
+            break;
+        case SDL_SCANCODE_EXECUTE:
+            keyCode = 0x2B;
+            break;
+        case SDL_SCANCODE_PRINTSCREEN:
+            keyCode = 0x2C;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_INSERT:
+            keyCode = 0x2D;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_DELETE:
+            keyCode = 0x2E;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_HELP:
+            keyCode = 0x2F;
+            break;
+        case SDL_SCANCODE_KP_0:
+            // See comment above about why we only handle SDL_SCANCODE_KP_0 here
+            keyCode = VK_NUMPAD0;
+            break;
+        case SDL_SCANCODE_0:
+            // See comment above about why we only handle SDL_SCANCODE_0 here
+            keyCode = VK_0;
+            break;
+        case SDL_SCANCODE_KP_MULTIPLY:
+            keyCode = 0x6A;
+            break;
+        case SDL_SCANCODE_KP_PLUS:
+            keyCode = 0x6B;
+            break;
+        case SDL_SCANCODE_KP_COMMA:
+            keyCode = 0x6C;
+            break;
+        case SDL_SCANCODE_KP_MINUS:
+            keyCode = 0x6D;
+            break;
+        case SDL_SCANCODE_KP_PERIOD:
+            keyCode = 0x6E;
+            break;
+        case SDL_SCANCODE_KP_DIVIDE:
+            keyCode = 0x6F;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_NUMLOCKCLEAR:
+            keyCode = 0x90;
+            break;
+        case SDL_SCANCODE_SCROLLLOCK:
+            keyCode = 0x91;
+            break;
+        case SDL_SCANCODE_LSHIFT:
+            keyCode = 0xA0;
+            break;
+        case SDL_SCANCODE_RSHIFT:
+            keyCode = 0xA1;
+            break;
+        case SDL_SCANCODE_LCTRL:
+            keyCode = 0xA2;
+            break;
+        case SDL_SCANCODE_RCTRL:
+            keyCode = 0xA3;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_LALT:
+            keyCode = 0xA4;
+            break;
+        case SDL_SCANCODE_RALT:
+            keyCode = 0xA5;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_LGUI:
+            keyCode = 0x5B;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_RGUI:
+            keyCode = 0x5C;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_APPLICATION:
+            keyCode = 0x5D;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_AC_BACK:
+            keyCode = 0xA6;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_AC_FORWARD:
+            keyCode = 0xA7;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_AC_REFRESH:
+            keyCode = 0xA8;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_AC_STOP:
+            keyCode = 0xA9;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_AC_SEARCH:
+            keyCode = 0xAA;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_AC_BOOKMARKS:
+            keyCode = 0xAB;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_AC_HOME:
+            keyCode = 0xAC;
+            modifiers |= MODIFIER_EXTENDED;
+            break;
+        case SDL_SCANCODE_SEMICOLON:
+            keyCode = 0xBA;
+            break;
+        case SDL_SCANCODE_EQUALS:
+            keyCode = 0xBB;
+            break;
+        case SDL_SCANCODE_COMMA:
+            keyCode = 0xBC;
+            break;
+        case SDL_SCANCODE_MINUS:
+            keyCode = 0xBD;
+            break;
+        case SDL_SCANCODE_PERIOD:
+            keyCode = 0xBE;
+            break;
+        case SDL_SCANCODE_SLASH:
+            keyCode = 0xBF;
+            break;
+        case SDL_SCANCODE_GRAVE:
+            keyCode = 0xC0;
+            break;
+        case SDL_SCANCODE_LEFTBRACKET:
+            keyCode = 0xDB;
+            break;
+        case SDL_SCANCODE_INTERNATIONAL3:
+            shouldNotConvertToScanCodeOnServer = true;
+            Q_FALLTHROUGH();
+        case SDL_SCANCODE_BACKSLASH:
+            keyCode = 0xDC;
+            break;
+        case SDL_SCANCODE_RIGHTBRACKET:
+            keyCode = 0xDD;
+            break;
+        case SDL_SCANCODE_APOSTROPHE:
+            keyCode = 0xDE;
+            break;
+        case SDL_SCANCODE_INTERNATIONAL1:
+            shouldNotConvertToScanCodeOnServer = true;
+            Q_FALLTHROUGH();
+        case SDL_SCANCODE_NONUSBACKSLASH:
+            keyCode = 0xE2;
+            break;
+        case SDL_SCANCODE_LANG1:
+            keyCode = 0x1C;
+            break;
+        case SDL_SCANCODE_LANG2:
+            keyCode = 0x1D;
+            break;
+        default:
+            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "Unhandled button event: %d", scanCode);
+            return;
         }
     }
 
@@ -667,23 +765,27 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
         // later disconnect can release it even if the queued KEY_UP was lost.
         m_ForwardedKeys.insert(keyState);
     }
-    if (event->state == SDL_PRESSED && event->keysym.scancode == SDL_SCANCODE_N &&
-        (event->keysym.mod & KMOD_CTRL) && (event->keysym.mod & KMOD_ALT) &&
-        (event->keysym.mod & KMOD_SHIFT) && Session::get() != nullptr &&
-        Session::get()->supportsSunshineCursorShortcut() &&
-        !Session::get()->m_ConnectionInterrupted && !Session::get()->isReconnecting()) {
-        const QString message =
-            rc == 0 ? QCoreApplication::translate("MouseModeStatus",
-                                                  "Requested Sunshine video cursor toggle.")
-                    : QCoreApplication::translate("MouseModeStatus",
-                                                  "Failed to send cursor toggle request.");
-        Session::get()->showStreamingToast(message, rc == 0 ? 2000 : 4000);
+    completeHostCursorShortcutOnRelease(*event);
+}
+
+void SdlInputHandler::completeHostCursorShortcutOnRelease(const SDL_KeyboardEvent& event)
+{
+    // Sunshine needs its original host chord. Wait until the client
+    // modifiers have been released so we do not disturb any keys it is holding.
+    if (m_PendingHostCursorShortcut && event.state == SDL_RELEASED &&
+        !(event.keysym.mod & shortcutModifiers)) {
+        m_PendingHostCursorShortcut = false;
+        sendHostCursorShortcut(false);
     }
 }
 
 void SdlInputHandler::raiseAllKeys(bool clearLocalKeys, bool includeForwardedKeys,
                                    bool clearForwardedKeys)
 {
+    if (clearLocalKeys) {
+        m_ConsumedShortcutKeys.clear();
+        m_PendingHostCursorShortcut = false;
+    }
     QSet<uint32_t> pendingKeys = m_KeysDown;
     if (includeForwardedKeys) {
         pendingKeys.unite(m_ForwardedKeys);
