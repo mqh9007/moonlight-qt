@@ -1,16 +1,11 @@
 name: Build Moonlight V+ for PC
 
+# Keep the upstream build jobs available for merges. The fork's automatic
+# builds and releases are defined in fork-macos.yml.
 on:
-  push:
-    branches: [ master, main ]
-  pull_request:
-    branches: [ master, main ]
-  release:
-    types: [ published ]
-  workflow_dispatch:
+  workflow_call:
     inputs:
       publish_release:
-        description: Rebuild a version tag and replace its existing release assets
         type: boolean
         default: false
 

@@ -33,22 +33,27 @@ class DeriveVersionTests(unittest.TestCase):
     def test_exact_stable_tag(self) -> None:
         result = self.derive_from_git("v6.3.13-0-g12345678")
 
-        self.assertEqual(result["display"], "6.3.13")
-        self.assertEqual(result["artifact"], "6.3.13")
+        self.assertEqual(result["display"], "6.3.13-mqh")
+        self.assertEqual(result["artifact"], "6.3.13-mqh")
         self.assertEqual(result["numeric"], "6.3.13.0")
+
+    def test_fork_tag_does_not_repeat_suffix(self) -> None:
+        result = self.derive_from_git("v6.5.12-mqh-0-g12345678")
+        self.assertEqual(result["display"], "6.5.12-mqh")
+        self.assertEqual(result["numeric"], "6.5.12.0")
 
     def test_exact_legacy_dot_prerelease_tag(self) -> None:
         result = self.derive_from_git("v6.3.10.beta-0-g4af38f30")
 
-        self.assertEqual(result["display"], "6.3.10.beta")
-        self.assertEqual(result["artifact"], "6.3.10.beta")
+        self.assertEqual(result["display"], "6.3.10.beta-mqh")
+        self.assertEqual(result["artifact"], "6.3.10.beta-mqh")
         self.assertEqual(result["numeric"], "6.3.10.0")
 
     def test_exact_semver_prerelease_tag(self) -> None:
         result = self.derive_from_git("v6.3.14-beta.1-0-gabcdef12")
 
-        self.assertEqual(result["display"], "6.3.14-beta.1")
-        self.assertEqual(result["artifact"], "6.3.14-beta.1")
+        self.assertEqual(result["display"], "6.3.14-beta.1-mqh")
+        self.assertEqual(result["artifact"], "6.3.14-beta.1-mqh")
         self.assertEqual(result["numeric"], "6.3.14.0")
 
     def test_commits_after_prerelease_tag_keep_git_metadata(self) -> None:
@@ -57,10 +62,10 @@ class DeriveVersionTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            result["display"], "6.3.14-beta.1+3.gabcdef12.dirty"
+            result["display"], "6.3.14-beta.1-mqh+3.gabcdef12.dirty"
         )
         self.assertEqual(
-            result["artifact"], "6.3.14-beta.1-3.gabcdef12.dirty"
+            result["artifact"], "6.3.14-beta.1-mqh-3.gabcdef12.dirty"
         )
         self.assertEqual(result["numeric"], "6.3.14.3")
 
@@ -74,8 +79,8 @@ class DeriveVersionTests(unittest.TestCase):
         ):
             result = derive_version.derive(Path("."))
 
-        self.assertEqual(result["display"], "6.3.15-rc.1")
-        self.assertEqual(result["artifact"], "6.3.15-rc.1")
+        self.assertEqual(result["display"], "6.3.15-rc.1-mqh")
+        self.assertEqual(result["artifact"], "6.3.15-rc.1-mqh")
         self.assertEqual(result["numeric"], "6.3.15.0")
 
 

@@ -90,6 +90,19 @@ jobs:
     - name: Test close-to-tray state and dialog
       run: QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests/close_to_tray
 
+    - name: Test keyboard shortcuts and Chinese shortcuts UI
+      if: runner.arch == 'ARM64' && matrix.arch == 'arm64' || runner.arch == 'X64' && matrix.arch == 'x86_64'
+      run: |
+        test_dir="$RUNNER_TEMP/keyboard_shortcuts"
+        mkdir -p "$test_dir"
+        cd "$test_dir"
+        qmake "$GITHUB_WORKSPACE/tests/keyboard_shortcuts/keyboard_shortcuts.pro" QMAKE_APPLE_DEVICE_ARCHS="$MOONLIGHT_ARCH"
+        make -j"$(sysctl -n hw.ncpu)"
+        export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+        ./keyboard_shortcuts
+        lrelease "$GITHUB_WORKSPACE/app/languages/qml_zh_CN.ts" -qm qml_zh_CN.qm
+        qmltestrunner -input "$GITHUB_WORKSPACE/tests/settings_localization" -translation qml_zh_CN.qm
+
     - name: Prepare macOS dependencies
       id: deps
       uses: ./.github/actions/prepare-macos-dependencies

@@ -2,8 +2,8 @@
 
 [中文](README.md)
 
-[![Build](https://img.shields.io/github/actions/workflow/status/qiin2333/moonlight-qt/build.yml?branch=master)](https://github.com/qiin2333/moonlight-qt/actions/workflows/build.yml?query=branch%3Amaster)
-[![Downloads](https://img.shields.io/github/downloads/qiin2333/moonlight-qt/total)](https://github.com/qiin2333/moonlight-qt/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/mqh9007/moonlight-qt/fork-macos.yml)](https://github.com/mqh9007/moonlight-qt/actions/workflows/fork-macos.yml?query=branch%3Amaster)
+[![Downloads](https://img.shields.io/github/downloads/mqh9007/moonlight-qt/total)](https://github.com/mqh9007/moonlight-qt/releases)
 
 Moonlight V+ for PC is an enhanced desktop client based on [moonlight-stream/moonlight-qt](https://github.com/moonlight-stream/moonlight-qt), designed to work closely with [Foundation Sunshine](https://github.com/qiin2333/Sunshine).
 
@@ -11,7 +11,9 @@ It remains compatible with upstream Moonlight and standard Sunshine hosts, while
 
 ## Downloads
 
-Download Windows, macOS, Linux AppImage, and Steam Link builds from [GitHub Releases](https://github.com/qiin2333/moonlight-qt/releases).
+Download the universal macOS installer for Apple Silicon and Intel from [GitHub Releases](https://github.com/mqh9007/moonlight-qt/releases).
+
+See the [fork release and upstream merge instructions](docs/mqh-release.md) for versioning and publishing.
 
 For Windows portable upgrades, extract into a new folder and copy the old `Moonlight Game Streaming Project` settings folder. If you overwrite an older installation, remove the old `tls/qopensslbackend.dll`: it can be incompatible with the newer Qt runtime and cause a startup crash.
 

@@ -1,6 +1,7 @@
 #include "updatefeed.h"
 
 #include "versionutils.h"
+#include "updatechannel.h"
 
 #include <QDateTime>
 #include <QDebug>
@@ -18,9 +19,9 @@ namespace {
 
 // 清单源。并行请求，不排顺序：快慢由网络自己决定，版本高低由 decide() 决定。
 // 阶段 3 决定 CDN 之后，把那条地址加在这里即可，客户端不用再改。
-const char* kManifestSourceUrls[] = {
-    "https://github.com/qiin2333/moonlight-qt/releases/latest/download/moonlight-vplus-update.json",
-};
+const QString kManifestSourceUrl =
+    QStringLiteral("https://github.com/%1/releases/latest/download/moonlight-vplus-update.json")
+        .arg(QLatin1String(UpdateChannel::repository));
 
 // 403/429 的响应没有 Retry-After 时，这个源默认先放多久
 const int kDefaultRetryAfterSeconds = 10 * 60;
@@ -100,9 +101,7 @@ UpdateFeed::UpdateFeed(QNetworkAccessManager* nam,
                        const QString& userAgent, QObject* parent)
     : QObject(parent), m_Nam(nam), m_TrustedKeys(trustedKeys), m_UserAgent(userAgent)
 {
-    for (const char* url : kManifestSourceUrls) {
-        m_SourceUrls << QString::fromLatin1(url);
-    }
+    m_SourceUrls << kManifestSourceUrl;
 }
 
 bool UpdateFeed::isNetworkLayerFailure(UpdateFeed::FailureReason reason)

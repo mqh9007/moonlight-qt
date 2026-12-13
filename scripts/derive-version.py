@@ -65,7 +65,7 @@ def normalize_explicit_version(version: str) -> str:
     return version
 
 
-def derive(source_root: Path) -> dict[str, str]:
+def derive_upstream(source_root: Path) -> dict[str, str]:
     ci_version = os.environ.get("CI_VERSION", "").strip()
     fallback = read_fallback_version(source_root)
 
@@ -130,6 +130,16 @@ def derive(source_root: Path) -> dict[str, str]:
         "describe": fallback,
         "commit": commit,
     }
+
+
+def derive(source_root: Path) -> dict[str, str]:
+    info = derive_upstream(source_root)
+    version, separator, metadata = info["display"].partition("+")
+    if not version.endswith("-mqh"):
+        version += "-mqh"
+    info["display"] = version + separator + metadata
+    info["artifact"] = info["display"].replace("+", "-")
+    return info
 
 
 def main() -> int:

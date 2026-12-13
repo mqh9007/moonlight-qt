@@ -42,7 +42,8 @@ SCHEMA = 1
 
 # Only stable tags become a manifest. The client parses the version the same
 # way it parses GitHub release tags, so anything more exotic is rejected here.
-TAG_RE = re.compile(r"^v?(\d+\.\d+\.\d+)$")
+TAG_RE = re.compile(r"^v?(\d+\.\d+\.\d+(?:-mqh)?)$")
+VERSION_RE = re.compile(r"^v?\d+\.\d+\.\d+$")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -72,9 +73,15 @@ def version_from_tag(tag: str) -> str:
     if not match:
         raise ManifestError(
             f"'{tag}' is not a stable release tag; the update manifest is only "
-            "published for tags like v6.5.12"
+            "published for tags like v6.5.12-mqh"
         )
     return match.group(1)
+
+
+def asset_specs(version: str):
+    if version.endswith("-mqh"):
+        return tuple(spec for spec in ASSETS if spec[0] == "macos-universal")
+    return ASSETS
 
 
 def asset_name(prefix: str, version: str, suffix: str) -> str:
@@ -90,7 +97,7 @@ def find_assets(assets_dir: Path, version: str) -> dict[str, Path]:
     """
     found: dict[str, Path] = {}
     problems: list[str] = []
-    for key, prefix, suffix in ASSETS:
+    for key, prefix, suffix in asset_specs(version):
         name = asset_name(prefix, version, suffix)
         matches = sorted(path for path in assets_dir.rglob(name) if path.is_file())
         if len(matches) == 1:
@@ -161,7 +168,7 @@ def validate_payload(payload: object) -> dict:
     if payload.get("schema") != SCHEMA:
         raise ManifestError(f"unsupported manifest schema: {payload.get('schema')!r}")
     version = payload.get("version")
-    if not isinstance(version, str) or not TAG_RE.match(version):
+    if not isinstance(version, str) or not VERSION_RE.match(version):
         raise ManifestError(f"invalid manifest version: {version!r}")
     assets = payload.get("assets")
     if not isinstance(assets, dict) or not assets:
@@ -244,7 +251,7 @@ def command_check_uploaded(args: argparse.Namespace) -> int:
     }
 
     problems = []
-    for key, prefix, suffix in ASSETS:
+    for key, prefix, suffix in asset_specs(version):
         name = asset_name(prefix, version, suffix)
         remote = uploaded.get(name)
         if remote is None:
@@ -263,7 +270,7 @@ def command_check_uploaded(args: argparse.Namespace) -> int:
         raise ManifestError(
             "release packages are not ready for the update manifest:\n  " + "\n  ".join(problems)
         )
-    print(f"All {len(ASSETS)} packages are uploaded and match the local files")
+    print(f"All {len(local)} packages are uploaded and match the local files")
     return 0
 
 
@@ -281,7 +288,7 @@ def command_build(args: argparse.Namespace) -> int:
     check_signing_key(Path(args.signing_key), Path(args.certificate))
 
     assets = {}
-    for key, prefix, suffix in ASSETS:
+    for key, prefix, suffix in asset_specs(version):
         path = local[key]
         assets[key] = {
             "name": path.name,
@@ -292,7 +299,7 @@ def command_build(args: argparse.Namespace) -> int:
 
     payload = {
         "schema": SCHEMA,
-        "version": version,
+        "version": version.removesuffix("-mqh"),
         "published_at": published_at,
         "notes_url": f"https://github.com/{args.repo}/releases/tag/{tag}",
         "assets": assets,
@@ -320,7 +327,7 @@ def command_build(args: argparse.Namespace) -> int:
 def command_verify(args: argparse.Namespace) -> int:
     version = version_from_tag(args.tag)
     payload = verify_manifest(Path(args.manifest).read_bytes(), Path(args.certificate))
-    if payload["version"] != version:
+    if payload["version"] != version.removesuffix("-mqh"):
         raise ManifestError(
             f"manifest describes version {payload['version']}, "
             f"expected {version} from tag {args.tag}"

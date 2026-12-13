@@ -1,0 +1,107 @@
+name: Build and release macOS
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+-mqh']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-macos-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      display: ${{ steps.version.outputs.display }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check version and manifest rules
+        run: |
+          python3 -m unittest discover -s tests/derive_version
+          python3 -m unittest discover -s tests/update_manifest
+
+      - name: Derive the build version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-mqh$ ]]
+            export CI_VERSION="$GITHUB_REF_NAME"
+          fi
+          printf 'display=%s\n' "$(python3 scripts/derive-version.py --field display)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      ci_version: ${{ needs.version.outputs.display }}
+      arm_runner: macos-15
+
+  release:
+    if: github.repository == 'mqh9007/moonlight-qt' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.ref_name }}
+      CERTIFICATE: app/backend/mqh-update-signing.pem
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Moonlight-*-universal.dmg
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish the signed update manifest and universal DMG
+        shell: bash
+        env:
+          UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists. Verifying the published manifest."
+            exit 0
+          fi
+          shopt -s nullglob
+          dmgs=(release-assets/*.dmg)
+          [[ ${#dmgs[@]} -eq 1 && ${dmgs[0]} == "release-assets/Moonlight-VPlus-${RELEASE_TAG#v}-universal.dmg" ]]
+          [[ -n "$UPDATE_SIGNING_KEY_PEM" ]]
+          umask 077
+          signing_key=$(mktemp "$RUNNER_TEMP/mqh-update-key.XXXXXX")
+          trap 'unlink "$signing_key"' EXIT
+          printf '%s\n' "$UPDATE_SIGNING_KEY_PEM" > "$signing_key"
+          python3 scripts/build-update-manifest.py build \
+            --tag "$RELEASE_TAG" --assets-dir release-assets --repo "$GITHUB_REPOSITORY" \
+            --signing-key "$signing_key" --certificate "$CERTIFICATE" --output-dir release-assets
+
+          printf 'Universal macOS installer for Apple Silicon and Intel.\n\nBased on [Moonlight V+ %s](https://github.com/qiin2333/moonlight-qt/releases/tag/%s).\n' \
+            "${RELEASE_TAG%-mqh}" "${RELEASE_TAG%-mqh}" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$RELEASE_TAG" "${dmgs[0]}" release-assets/SHA256SUMS.txt \
+            release-assets/moonlight-vplus-update.json --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --latest --title "Moonlight V+ ${RELEASE_TAG#v}" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      - name: Verify the public update manifest
+        shell: bash
+        run: |
+          manifest="$RUNNER_TEMP/published-update-manifest.json"
+          curl --fail --silent --show-error --location --retry 6 --retry-delay 10 --retry-all-errors \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/moonlight-vplus-update.json" \
+            --output "$manifest"
+          python3 scripts/build-update-manifest.py verify \
+            --tag "$RELEASE_TAG" --manifest "$manifest" --certificate "$CERTIFICATE"

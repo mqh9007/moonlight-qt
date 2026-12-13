@@ -8,6 +8,6 @@
 </qresource>
 <!-- Same runtime path as in app/resources.qrc, so trustedKeys() loads the real certificate. -->
 <qresource prefix="/data">
-<file alias="qt-update-signing.pem">../../app/backend/qt-update-signing.pem</file>
+<file alias="qt-update-signing.pem">../../app/backend/mqh-update-signing.pem</file>
 </qresource>
 </RCC>

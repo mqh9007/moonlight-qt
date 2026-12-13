@@ -3,6 +3,7 @@
 #include "path.h"
 #include "portableupdateinstaller.h"
 #include "updatemanifest.h"
+#include "updatechannel.h"
 #include "versionutils.h"
 
 #include <QDir>
@@ -15,10 +16,6 @@
 #include <QSysInfo>
 #include <QTextStream>
 #include <QTimer>
-
-// GitHub repository for update checks
-#define GITHUB_OWNER "qiin2333"
-#define GITHUB_REPO "moonlight-qt"
 
 namespace {
 
@@ -115,8 +112,8 @@ bool AutoUpdateChecker::supportsUpdateCheck() const
 
 QString AutoUpdateChecker::releasePageUrl() const
 {
-    return QStringLiteral("https://github.com/%1/%2/releases/latest")
-        .arg(GITHUB_OWNER, GITHUB_REPO);
+    return QStringLiteral("https://github.com/%1/releases/latest")
+        .arg(QLatin1String(UpdateChannel::repository));
 }
 
 bool AutoUpdateChecker::canInstallUpdate(const QString& url) const
@@ -192,7 +189,7 @@ void AutoUpdateChecker::handleManifestSucceeded(const UpdateFeed::Result& result
     m_UpdateAssetDigest = result.asset.sha256;
 
     // 清单里的版本不带 v，对外保持和旧接口一样的 tag 形态
-    emit onUpdateAvailable(QStringLiteral("v") + result.version.toString(), url);
+    emit onUpdateAvailable(QStringLiteral("v%1-mqh").arg(result.version.toString()), url);
     finishCheck(true);
 }
 
@@ -225,8 +222,8 @@ void AutoUpdateChecker::startLegacyApiCheck()
     }
 
     // Query GitHub Releases API for the latest release
-    QUrl url(QString("https://api.github.com/repos/%1/%2/releases/latest")
-                 .arg(GITHUB_OWNER, GITHUB_REPO));
+    QUrl url(QString("https://api.github.com/repos/%1/releases/latest")
+                 .arg(QLatin1String(UpdateChannel::repository)));
     QNetworkRequest request(url);
 
 #if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)

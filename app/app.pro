@@ -381,6 +381,7 @@ HEADERS += \
     backend/autoupdatechecker.h \
     backend/updatemanifest.h \
     backend/updatefeed.h \
+    backend/updatechannel.h \
     backend/portableupdateinstaller.h \
     path.h \
     settings/mappingmanager.h \
